@@ -99,9 +99,7 @@ class BasicParsingTests {
     }
 
     @SuppressWarnings("unchecked")
-    @Test
-    void basicVarManipulationTests() {
-
+    public void testBasicCase(String script) {
         parser.configureModules();
 
         List<SimpleObject> soList = SimpleObjectUtils.soList(3);
@@ -111,15 +109,6 @@ class BasicParsingTests {
         when(rand.nextInt(anyInt())).thenReturn(2, 0, 1);
         List<Integer> expectedInts = List.of(soList.get(2).intField, soList.get(0).intField,
                 soList.get(1).intField);
-
-        String script = """
-                // For this case soList is injected before hand representing a list of object
-                // passed to be randomized by the application
-                var intStream = Select(from soList, field \"intField\")
-                var intPool = Pool(from intStream, onuse "keep", duplicates "keep")
-                var setInt = Setter(field "intField")
-                Randomize(field setInt, of soList, using intPool)
-                """;
 
         // Run parser
         reader.setReader(new BufferedReader(new StringReader(script)));
@@ -135,5 +124,28 @@ class BasicParsingTests {
         assertEquals(3, soList.size());
         List<Integer> foundInts = soList.stream().map(SimpleObject::getIntField).toList();
         assertIterableEquals(expectedInts, foundInts);
+
+    }
+
+    @Test
+    void basicCase() {
+        testBasicCase("""
+                // For this case soList is injected before hand representing a list of object
+                // passed to be randomized by the application
+                var intStream = Select(from soList, field \"intField\")
+                var intPool = Pool(from intStream, onuse "keep", duplicates "keep")
+                var setInt = Setter(field "intField")
+                Randomize(field setInt, of soList, using intPool)
+                """);
+    }
+
+    @Test
+    void basicCase_unquoted() {
+        testBasicCase("""
+                var intStream = Select(from soList, field intField)
+                var intPool = Pool(from intStream, onuse keep, duplicates keep)
+                var setInt = Setter(field intField)
+                Randomize(field setInt, of soList, using intPool)
+                """);
     }
 }
