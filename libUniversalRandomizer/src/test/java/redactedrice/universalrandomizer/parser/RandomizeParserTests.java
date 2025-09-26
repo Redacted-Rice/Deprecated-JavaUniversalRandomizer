@@ -68,8 +68,8 @@ class RandomizeParserTests {
         assertEquals(NAME, testee.getName());
         assertEquals(KEYWORD, testee.getKeyword());
         assertEquals(3, testee.getArgsDef().getNumRequiredArgs());
-        assertEquals("field", testee.getArgsDef().getRequiredArg(0));
-        assertEquals("of", testee.getArgsDef().getRequiredArg(1));
+        assertEquals("from", testee.getArgsDef().getRequiredArg(0));
+        assertEquals("set", testee.getArgsDef().getRequiredArg(1));
         assertEquals("using", testee.getArgsDef().getRequiredArg(2));
         assertEquals(0, testee.getArgsDef().getNumOptionalArgs());
         assertEquals(literalSupporter, testee.getLiteralSupporter());
@@ -97,7 +97,7 @@ class RandomizeParserTests {
 
         Setter<SimpleObject, Integer> setter = SimpleObject::setIntFieldReturn;
 
-        Map<String, Object> args = Map.of("field", setter, "of", soList, "using", pool);
+        Map<String, Object> args = Map.of("set", setter, "from", soList, "using", pool);
         Response<Object> result = testee.tryEvaluateObject(args);
         assertTrue(result.wasValueReturned());
         assertTrue((Boolean) result.getValue());
@@ -107,7 +107,7 @@ class RandomizeParserTests {
         assertIterableEquals(expected, found);
 
         // Test bad value
-        args = Map.of("field", setter, "of", 5, "using", pool);
+        args = Map.of("set", setter, "from", 5, "using", pool);
         assertTrue(testee.tryEvaluateObject(args).wasError());
         assertTrue((Boolean) result.getValue());
     }

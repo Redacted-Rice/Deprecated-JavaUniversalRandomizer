@@ -132,20 +132,20 @@ class BasicParsingTests {
         testBasicCase("""
                 // For this case soList is injected before hand representing a list of object
                 // passed to be randomized by the application
-                var intStream = Select(from soList, field \"intField\")
+                var intStream = Select(from soList, by \"intField\")
                 var intPool = Pool(from intStream, onuse "keep", duplicates "keep")
                 var setInt = Setter(field "intField")
-                Randomize(field setInt, of soList, using intPool)
+                Randomize(from soList, set setInt, using intPool)
                 """);
     }
 
     @Test
     void basicCase_unquoted() {
         testBasicCase("""
-                var intStream = Select(from soList, field intField)
+                var intStream = Select(from soList, by intField)
                 var intPool = Pool(from intStream, onuse keep, duplicates keep)
                 var setInt = Setter(field intField)
-                Randomize(field setInt, of soList, using intPool)
+                Randomize(from soList, set setInt, using intPool)
                 """);
     }
 }

@@ -73,11 +73,6 @@ class GetterParserTests {
         SimpleObject testObj = new SimpleObject("so1", 1);
         assertEquals(testObj.intField, ((Getter<Object, Object>) result.getValue()).get(testObj));
         assertNull(((Getter<Object, Object>) result.getValue()).get("some bad object"));
-
-        // Test bad args
-        args = Map.of("field", 5);
-        result = testee.tryEvaluateObject(args);
-        assertTrue(result.wasError());
     }
 
     @Test

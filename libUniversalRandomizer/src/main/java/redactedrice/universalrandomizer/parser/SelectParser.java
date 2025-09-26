@@ -6,16 +6,20 @@ import java.util.stream.Stream;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
+import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
+import redactedrice.modularparser.literal.argumented.TypeUnenforced;
 import redactedrice.modularparser.utils.ArgumentUtils;
+import redactedrice.universalrandomizer.parser.argument.GetterEnforcer;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 import redactedrice.universalrandomizer.utils.StreamUtils;
 
 public class SelectParser extends BaseArgumentedChainableLiteral {
-    private static final String[] ARGS_NAMES = new String[] {"from", "field"};
+    private static final String[] ARGS_NAMES = new String[] {"from", "by"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
-    		new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {}, new Object[] {}, null);
+    		new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {}, new Object[] {}, 
+            new ArgumentParser[] {new TypeUnenforced(), new GetterEnforcer()});
 
     public SelectParser() {
         this(null);

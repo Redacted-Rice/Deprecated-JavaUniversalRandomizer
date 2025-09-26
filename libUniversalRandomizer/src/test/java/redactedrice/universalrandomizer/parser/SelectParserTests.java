@@ -64,7 +64,7 @@ class SelectParserTest {
         assertEquals(CHAINED_ARG, testee.getChainedArg());
         assertEquals(2, testee.getArgsDef().getNumRequiredArgs());
         assertEquals(CHAINED_ARG, testee.getArgsDef().getRequiredArg(0));
-        assertEquals("field", testee.getArgsDef().getRequiredArg(1));
+        assertEquals("by", testee.getArgsDef().getRequiredArg(1));
         assertEquals(0, testee.getArgsDef().getNumOptionalArgs());
         assertEquals(literalSupporter, testee.getLiteralSupporter());
     }
@@ -75,13 +75,13 @@ class SelectParserTest {
         List<Integer> expectedInts = soList.stream().map(o -> o.intField).toList();
 
         Getter<SimpleObject, Integer> intGetter = o -> o.intField;
-        Map<String, Object> args = Map.of("from", soList.stream(), "field", intGetter);
+        Map<String, Object> args = Map.of("from", soList.stream(), "by", intGetter);
         Response<Object> result = testee.tryEvaluateObject(args);
         assertTrue(result.wasValueReturned());
         assertIterableEquals(expectedInts, ((Stream<?>) result.getValue()).toList());
 
         // Test bad args
-        args = Map.of("from", new SimpleObject("single", 1), "field", intGetter);
+        args = Map.of("from", new SimpleObject("single", 1), "by", intGetter);
         result = testee.tryEvaluateObject(args);
         assertTrue(result.wasError());
     }

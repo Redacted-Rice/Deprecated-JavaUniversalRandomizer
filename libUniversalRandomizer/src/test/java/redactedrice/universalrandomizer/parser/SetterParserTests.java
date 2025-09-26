@@ -78,11 +78,6 @@ class SetterParserTests {
         assertEquals(2, testObj.intField);
         assertFalse(((Setter<Object, Object>) result.getValue()).setReturn(testObj, "bad"));
         assertEquals(2, testObj.intField);
-
-        // Test bad args
-        args = Map.of("field", 5);
-        result = testee.tryEvaluateObject(args);
-        assertTrue(result.wasError());
     }
 
     @Test

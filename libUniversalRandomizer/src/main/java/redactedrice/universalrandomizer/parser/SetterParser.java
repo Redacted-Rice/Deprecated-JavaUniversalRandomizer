@@ -6,8 +6,10 @@ import java.util.Map;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
+import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
+import redactedrice.modularparser.literal.argumented.TypeEnforcer;
 import redactedrice.modularparser.utils.ArgumentUtils;
 import redactedrice.reflectionhelpers.utils.ReflectionUtils;
 import redactedrice.universalrandomizer.userobjectapis.Setter;
@@ -16,7 +18,8 @@ public class SetterParser extends BaseArgumentedLiteral {
     protected static final String[] ARGS_NAMES = new String[] {"field"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
     		new String[] {ARGS_NAMES[0]},
-            new String[] {}, new Object[] {}, null);
+            new String[] {}, new Object[] {}, 
+            new ArgumentParser[] {new TypeEnforcer<>(String.class)});
 
     public SetterParser() {
         this(null);
@@ -28,17 +31,15 @@ public class SetterParser extends BaseArgumentedLiteral {
 
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
-        Response<String> path = ArgumentUtils.argToType(ARGS_NAMES[0], args, String.class);
-        if (path.wasError()) {
-            return path.convert(Object.class);
-        }
-        return parsePath(path.getValue()).convert(Object.class);
+    	// We use type enforcers so the cast is safe
+        String path = (String) args.get(ARGS_NAMES[0]);
+        return parsePath(path).convert(Object.class);
     }
 
-    protected static Response<Setter<Object, Object>> parsePath(String path) {
+    public static Response<Setter<Object, Object>> parsePath(String path) {
         Setter<Object, Object> setter = (o, v) -> {
             try {
-                Object ret = ReflectionUtils.setVariable(o, path, v);
+                Object ret = ReflectionUtils.setVariable(o, ArgumentUtils.unquoteString(path), v);
                 return !Boolean.FALSE.equals(ret);
             } catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException
                     | NoSuchMethodException | SecurityException | NoSuchFieldException e) {

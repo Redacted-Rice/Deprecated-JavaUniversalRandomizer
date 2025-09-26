@@ -7,8 +7,11 @@ import java.util.stream.Stream;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
+import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
-import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
+import redactedrice.modularparser.literal.argumented.TypeEnforcer;
+import redactedrice.modularparser.literal.argumented.TypeUnenforced;
 import redactedrice.modularparser.utils.ArgumentUtils;
 import redactedrice.reflectionhelpers.utils.ConversionUtils;
 import redactedrice.universalrandomizer.pool.EliminatePool;
@@ -16,12 +19,16 @@ import redactedrice.universalrandomizer.pool.EliminatePoolSet;
 import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
 import redactedrice.universalrandomizer.pool.ReusePool;
 
-public class PoolParser extends BaseArgumentedLiteral {
+// TODO: Typed for int with special value
+// TODO: Type for streamable
+// TODO: UnquotedString type for keep/remove
+public class PoolParser extends BaseArgumentedChainableLiteral {
     protected static final String[] ARGS_NAMES = new String[] {"from", "onuse", "duplicates",
             "depth"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
     		new String[] {ARGS_NAMES[0]},
-            new String[] {ARGS_NAMES[1], ARGS_NAMES[2], ARGS_NAMES[3]}, new Object[] {"keep", "keep", 1}, null);
+            new String[] {ARGS_NAMES[1], ARGS_NAMES[2], ARGS_NAMES[3]}, new Object[] {"keep", "keep", 1},
+            new ArgumentParser[] {new TypeUnenforced(), new TypeEnforcer<>(String.class), new TypeEnforcer<>(String.class), new TypeUnenforced()});
     protected static final Map<Object, Integer> SPECIAL_VALUES = Map.of("unlimited", -1);
     
     public PoolParser() {
@@ -29,7 +36,7 @@ public class PoolParser extends BaseArgumentedLiteral {
     }
 
     public PoolParser(Grouper grouper) {
-        super(PoolParser.class.getSimpleName(), "Pool", grouper, ARGS_DEF);
+        super(PoolParser.class.getSimpleName(), "Pool", grouper, ARGS_NAMES[0], ARGS_DEF);
     }
 
     @Override
