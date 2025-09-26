@@ -6,28 +6,30 @@ import java.util.Map;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.BaseArgumentLiteral;
+import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
 import redactedrice.modularparser.utils.ArgumentUtils;
 import redactedrice.reflectionhelpers.utils.ReflectionUtils;
 import redactedrice.universalrandomizer.userobjectapis.MultiGetter;
 
 // TODO: Not sure if this is a separate parser yet or not
-public class MultiGetterParser extends BaseArgumentLiteral {
-    protected static final String[] argsOrdered = new String[] {"path"};
-
+public class MultiGetterParser extends BaseArgumentedLiteral {
+    protected static final String[] ARG_NAMES = new String[] {"path"};
+    protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
+    		new String[] {ARG_NAMES[0]}, new String[] {}, new Object[] {}, null);
+    
     public MultiGetterParser() {
         this(null);
     }
 
     public MultiGetterParser(Grouper grouper) {
-        super(MultiGetterParser.class.getSimpleName(), "MultiGetter", grouper,
-                new String[] {argsOrdered[0]}, new String[] {}, new Object[] {});
+        super(MultiGetterParser.class.getSimpleName(), "MultiGetter", grouper, ARGS_DEF);
     }
 
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
         try {
-            Response<String> path = ArgumentUtils.argToType(argsOrdered[0], args, String.class);
+            Response<String> path = ArgumentUtils.argToType(ARG_NAMES[0], args, String.class);
             if (path.wasError()) {
                 return path.convert(Object.class);
             }

@@ -6,27 +6,29 @@ import java.util.stream.Stream;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.BaseArgumentChainableLiteral;
+import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.modularparser.utils.ArgumentUtils;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 import redactedrice.universalrandomizer.utils.StreamUtils;
 
-public class SelectParser extends BaseArgumentChainableLiteral {
-    private static final String[] argsOrdered = new String[] {"from", "field"};
+public class SelectParser extends BaseArgumentedChainableLiteral {
+    private static final String[] ARGS_NAMES = new String[] {"from", "field"};
+    protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
+    		new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {}, new Object[] {}, null);
 
     public SelectParser() {
         this(null);
     }
 
     public SelectParser(Grouper grouper) {
-        super(SelectParser.class.getSimpleName(), "Select", grouper, argsOrdered[0],
-                new String[] {argsOrdered[0], argsOrdered[1]}, new String[] {}, new Object[] {});
+        super(SelectParser.class.getSimpleName(), "Select", grouper, ARGS_NAMES[0], ARGS_DEF);
     }
 
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
-        Response<Stream<Object>> stream = ArgumentUtils.argToStream(argsOrdered[0], args);
-        Response<Getter<Object, Object>> getter = GetterParser.parse(args.get(argsOrdered[1]));
+        Response<Stream<Object>> stream = ArgumentUtils.argToStream(ARGS_NAMES[0], args);
+        Response<Getter<Object, Object>> getter = GetterParser.parse(args.get(ARGS_NAMES[1]));
         Response<Object> combined = Response.combineErrors(stream, getter);
         if (combined.wasError()) {
             return combined;

@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import redactedrice.modularparser.core.ModularParser;
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.BaseArgumentChainableLiteral;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.modularparser.literal.LiteralSupporter;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;
 import redactedrice.universalrandomizer.testsupport.SimpleObjectUtils;
@@ -48,13 +48,13 @@ class SelectParserTest {
 
     @Test
     void defaultGrouper() {
-        BaseArgumentChainableLiteral.setDefaultGrouper(grouper);
-        assertEquals(grouper, BaseArgumentChainableLiteral.getDefaultGrouper());
+        BaseArgumentedChainableLiteral.setDefaultGrouper(grouper);
+        assertEquals(grouper, BaseArgumentedChainableLiteral.getDefaultGrouper());
         SelectParser defaultGrouper = new SelectParser();
         assertEquals(grouper, defaultGrouper.getGrouper());
 
         // Set it back to null for other tests and test that constructor ensures not null
-        BaseArgumentChainableLiteral.setDefaultGrouper(null);
+        BaseArgumentedChainableLiteral.setDefaultGrouper(null);
     }
 
     @Test
@@ -62,11 +62,10 @@ class SelectParserTest {
         assertEquals(NAME, testee.getName());
         assertEquals(KEYWORD, testee.getKeyword());
         assertEquals(CHAINED_ARG, testee.getChainedArg());
-        assertEquals(2, testee.getRequiredArgs().length);
-        assertEquals(CHAINED_ARG, testee.getRequiredArgs()[0]);
-        assertEquals("field", testee.getRequiredArgs()[1]);
-        assertEquals(0, testee.getOptionalArgs().length);
-        assertEquals(0, testee.getOptionalDefaults().length);
+        assertEquals(2, testee.getArgsDef().getNumRequiredArgs());
+        assertEquals(CHAINED_ARG, testee.getArgsDef().getRequiredArg(0));
+        assertEquals("field", testee.getArgsDef().getRequiredArg(1));
+        assertEquals(0, testee.getArgsDef().getNumOptionalArgs());
         assertEquals(literalSupporter, testee.getLiteralSupporter());
     }
 

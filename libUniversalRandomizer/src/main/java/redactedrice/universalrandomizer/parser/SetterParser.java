@@ -6,26 +6,29 @@ import java.util.Map;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.BaseArgumentLiteral;
+import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
 import redactedrice.modularparser.utils.ArgumentUtils;
 import redactedrice.reflectionhelpers.utils.ReflectionUtils;
 import redactedrice.universalrandomizer.userobjectapis.Setter;
 
-public class SetterParser extends BaseArgumentLiteral {
-    protected static final String[] argsOrdered = new String[] {"field"};
+public class SetterParser extends BaseArgumentedLiteral {
+    protected static final String[] ARGS_NAMES = new String[] {"field"};
+    protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
+    		new String[] {ARGS_NAMES[0]},
+            new String[] {}, new Object[] {}, null);
 
     public SetterParser() {
         this(null);
     }
 
     public SetterParser(Grouper grouper) {
-        super(SetterParser.class.getSimpleName(), "setter", grouper, new String[] {argsOrdered[0]},
-                new String[] {}, new Object[] {});
+        super(SetterParser.class.getSimpleName(), "setter", grouper, ARGS_DEF);
     }
 
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
-        Response<String> path = ArgumentUtils.argToType(argsOrdered[0], args, String.class);
+        Response<String> path = ArgumentUtils.argToType(ARGS_NAMES[0], args, String.class);
         if (path.wasError()) {
             return path.convert(Object.class);
         }

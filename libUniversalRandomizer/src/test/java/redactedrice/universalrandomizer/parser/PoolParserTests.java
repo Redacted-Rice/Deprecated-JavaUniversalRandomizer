@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import redactedrice.modularparser.core.ModularParser;
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.BaseArgumentChainableLiteral;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.modularparser.literal.LiteralSupporter;
 import redactedrice.universalrandomizer.pool.EliminatePoolSet;
 import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
@@ -46,13 +46,13 @@ class PoolParserTests {
 
     @Test
     void defaultGrouper() {
-        BaseArgumentChainableLiteral.setDefaultGrouper(grouper);
-        assertEquals(grouper, BaseArgumentChainableLiteral.getDefaultGrouper());
+        BaseArgumentedChainableLiteral.setDefaultGrouper(grouper);
+        assertEquals(grouper, BaseArgumentedChainableLiteral.getDefaultGrouper());
         PoolParser defaultGrouper = new PoolParser();
         assertEquals(grouper, defaultGrouper.getGrouper());
 
         // Set it back to null for other tests and test that constructor ensures not null
-        BaseArgumentChainableLiteral.setDefaultGrouper(null);
+        BaseArgumentedChainableLiteral.setDefaultGrouper(null);
     }
 
     @Test
@@ -60,18 +60,17 @@ class PoolParserTests {
         assertEquals(NAME, testee.getName());
         assertEquals(KEYWORD, testee.getKeyword());
 
-        assertEquals(1, testee.getRequiredArgs().length);
-        assertEquals("from", testee.getRequiredArgs()[0]);
+        assertEquals(1, testee.getArgsDef().getNumRequiredArgs());
+        assertEquals("from", testee.getArgsDef().getRequiredArg(0));
 
-        assertEquals(3, testee.getOptionalArgs().length);
-        assertEquals("onuse", testee.getOptionalArgs()[0]);
-        assertEquals("duplicates", testee.getOptionalArgs()[1]);
-        assertEquals("depth", testee.getOptionalArgs()[2]);
+        assertEquals(3, testee.getArgsDef().getNumOptionalArgs());
+        assertEquals("onuse", testee.getArgsDef().getOptionalArg(0));
+        assertEquals("duplicates", testee.getArgsDef().getOptionalArg(1));
+        assertEquals("depth", testee.getArgsDef().getOptionalArg(2));
 
-        assertEquals(3, testee.getOptionalDefaults().length);
-        assertEquals("keep", testee.getOptionalDefaults()[0]);
-        assertEquals("keep", testee.getOptionalDefaults()[1]);
-        assertEquals(1, testee.getOptionalDefaults()[2]);
+        assertEquals("keep", testee.getArgsDef().getOptionalDefault(0));
+        assertEquals("keep", testee.getArgsDef().getOptionalDefault(1));
+        assertEquals(1, testee.getArgsDef().getOptionalDefault(2));
 
         assertEquals(literalSupporter, testee.getLiteralSupporter());
     }

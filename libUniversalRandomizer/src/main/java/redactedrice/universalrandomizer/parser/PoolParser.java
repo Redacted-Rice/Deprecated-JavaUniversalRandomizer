@@ -7,7 +7,8 @@ import java.util.stream.Stream;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.BaseArgumentLiteral;
+import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
 import redactedrice.modularparser.utils.ArgumentUtils;
 import redactedrice.reflectionhelpers.utils.ConversionUtils;
 import redactedrice.universalrandomizer.pool.EliminatePool;
@@ -15,32 +16,33 @@ import redactedrice.universalrandomizer.pool.EliminatePoolSet;
 import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
 import redactedrice.universalrandomizer.pool.ReusePool;
 
-public class PoolParser extends BaseArgumentLiteral {
-    protected static final String[] argsOrdered = new String[] {"from", "onuse", "duplicates",
+public class PoolParser extends BaseArgumentedLiteral {
+    protected static final String[] ARGS_NAMES = new String[] {"from", "onuse", "duplicates",
             "depth"};
-    protected static final Object[] argsDefault = new Object[] {"keep", "keep", 1};
-    protected static final Map<Object, Integer> specialValues = Map.of("unlimited", -1);
-
+    protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
+    		new String[] {ARGS_NAMES[0]},
+            new String[] {ARGS_NAMES[1], ARGS_NAMES[2], ARGS_NAMES[3]}, new Object[] {"keep", "keep", 1}, null);
+    protected static final Map<Object, Integer> SPECIAL_VALUES = Map.of("unlimited", -1);
+    
     public PoolParser() {
         this(null);
     }
 
     public PoolParser(Grouper grouper) {
-        super(PoolParser.class.getSimpleName(), "Pool", grouper, new String[] {argsOrdered[0]},
-                new String[] {argsOrdered[1], argsOrdered[2], argsOrdered[3]}, argsDefault);
+        super(PoolParser.class.getSimpleName(), "Pool", grouper, ARGS_DEF);
     }
 
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
-        Response<Stream<Object>> values = ArgumentUtils.argToStream(argsOrdered[0], args);
-        Response<Boolean> reuse = ArgumentUtils.argDichotomyToBool(argsOrdered[1], args, "keep",
+        Response<Stream<Object>> values = ArgumentUtils.argToStream(ARGS_NAMES[0], args);
+        Response<Boolean> reuse = ArgumentUtils.argDichotomyToBool(ARGS_NAMES[1], args, "keep",
                 "remove");
-        Response<Boolean> removeDupes = ArgumentUtils.argDichotomyToBool(argsOrdered[2], args,
+        Response<Boolean> removeDupes = ArgumentUtils.argDichotomyToBool(ARGS_NAMES[2], args,
                 "remove", "keep");
 
-        Response<Integer> depth = Response.is((Integer) argsDefault[2]);
+        Response<Integer> depth = Response.is((Integer) ARGS_DEF.getOptionalDefault(2));
         if (reuse.wasValueReturned() && Boolean.FALSE.equals(reuse.getValue())) {
-            depth = ArgumentUtils.argToType(argsOrdered[3], args, Integer.class, specialValues);
+            depth = ArgumentUtils.argToType(ARGS_NAMES[3], args, Integer.class, SPECIAL_VALUES);
         }
 
         Response<Object> allErrors = Response.combineErrors(reuse, values, removeDupes, depth);

@@ -7,15 +7,20 @@ import java.util.stream.Stream;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.BaseArgumentLiteral;
+import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
 import redactedrice.modularparser.utils.ArgumentUtils;
 import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
 import redactedrice.universalrandomizer.randomize.Randomizer;
 import redactedrice.universalrandomizer.randomize.SingleRandomizer;
 import redactedrice.universalrandomizer.userobjectapis.Setter;
 
-public class RandomizeParser extends BaseArgumentLiteral {
-    protected static final String[] argsOrdered = new String[] {"field", "of", "using"};
+public class RandomizeParser extends BaseArgumentedLiteral {
+    protected static final String[] ARGS_NAMES = new String[] {"field", "of", "using"};
+    protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
+    		new String[] {ARGS_NAMES[0], ARGS_NAMES[1], ARGS_NAMES[2]}, new String[] {},
+            new String[] {}, null);
+    
     protected Random rand;
 
     public RandomizeParser(Random rand) {
@@ -23,17 +28,15 @@ public class RandomizeParser extends BaseArgumentLiteral {
     }
 
     public RandomizeParser(Random rand, Grouper grouper) {
-        super(RandomizeParser.class.getSimpleName(), "randomize", grouper,
-                new String[] {argsOrdered[0], argsOrdered[1], argsOrdered[2]}, new String[] {},
-                new String[] {});
+        super(RandomizeParser.class.getSimpleName(), "randomize", grouper, ARGS_DEF);
         this.rand = rand;
     }
 
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
-        Response<Setter<Object, Object>> setter = SetterParser.parse(args.get(argsOrdered[0]));
-        Response<Stream<Object>> stream = ArgumentUtils.argToStream(argsOrdered[1], args);
-        Response<RandomizerSinglePool<Object>> pool = PoolParser.parse(args.get(argsOrdered[2]));
+        Response<Setter<Object, Object>> setter = SetterParser.parse(args.get(ARGS_NAMES[0]));
+        Response<Stream<Object>> stream = ArgumentUtils.argToStream(ARGS_NAMES[1], args);
+        Response<RandomizerSinglePool<Object>> pool = PoolParser.parse(args.get(ARGS_NAMES[2]));
         Response<Object> combined = Response.combineErrors(setter, stream, pool);
         if (combined.wasError()) {
             return combined;
