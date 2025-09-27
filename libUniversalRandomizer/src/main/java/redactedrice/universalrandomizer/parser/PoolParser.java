@@ -8,18 +8,18 @@ import java.util.stream.Stream;
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
+import redactedrice.modularparser.literal.argumented.ArgumentUtils;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.modularparser.literal.argumented.TypeEnforcer;
-import redactedrice.modularparser.literal.argumented.TypeUnenforced;
-import redactedrice.modularparser.utils.ArgumentUtils;
+import redactedrice.modularparser.literal.argumented.ArgParserIntSpecialVal;
+import redactedrice.modularparser.literal.argumented.TypeAny;
 import redactedrice.reflectionhelpers.utils.ConversionUtils;
 import redactedrice.universalrandomizer.pool.EliminatePool;
 import redactedrice.universalrandomizer.pool.EliminatePoolSet;
 import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
 import redactedrice.universalrandomizer.pool.ReusePool;
 
-// TODO: Typed for int with special value
 // TODO: Type for streamable
 // TODO: UnquotedString type for keep/remove
 public class PoolParser extends BaseArgumentedChainableLiteral {
@@ -28,8 +28,10 @@ public class PoolParser extends BaseArgumentedChainableLiteral {
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
     		new String[] {ARGS_NAMES[0]},
             new String[] {ARGS_NAMES[1], ARGS_NAMES[2], ARGS_NAMES[3]}, new Object[] {"keep", "keep", 1},
-            new ArgumentParser[] {new TypeUnenforced(), new TypeEnforcer<>(String.class), new TypeEnforcer<>(String.class), new TypeUnenforced()});
-    protected static final Map<Object, Integer> SPECIAL_VALUES = Map.of("unlimited", -1);
+            new ArgumentParser[] {new TypeAny(false), 
+            		new TypeEnforcer<>(false, String.class), new TypeEnforcer<>(false, String.class), 
+            		new ArgParserIntSpecialVal(false, "unlimited", -1)});
+
     
     public PoolParser() {
         this(null);
@@ -47,12 +49,10 @@ public class PoolParser extends BaseArgumentedChainableLiteral {
         Response<Boolean> removeDupes = ArgumentUtils.argDichotomyToBool(ARGS_NAMES[2], args,
                 "remove", "keep");
 
-        Response<Integer> depth = Response.is((Integer) ARGS_DEF.getOptionalDefault(2));
-        if (reuse.wasValueReturned() && Boolean.FALSE.equals(reuse.getValue())) {
-            depth = ArgumentUtils.argToType(ARGS_NAMES[3], args, Integer.class, SPECIAL_VALUES);
-        }
+        // Type/special value/non null already checked
+        int depth = (int) args.get(ARGS_NAMES[3]);
 
-        Response<Object> allErrors = Response.combineErrors(reuse, values, removeDupes, depth);
+        Response<Object> allErrors = Response.combineErrors(reuse, values, removeDupes);
         if (allErrors.wasError()) {
             return allErrors;
         }
@@ -63,7 +63,7 @@ public class PoolParser extends BaseArgumentedChainableLiteral {
         } else {
             return Response.is(EliminatePoolSet.create(
                     EliminatePool.create(removeDupes.getValue(), values.getValue().toList()),
-                    depth.getValue()));
+                    depth));
         }
     }
 

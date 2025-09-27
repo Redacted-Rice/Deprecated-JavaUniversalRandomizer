@@ -6,9 +6,9 @@ import java.util.stream.Stream;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
+import redactedrice.modularparser.literal.argumented.ArgumentUtils;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
-import redactedrice.modularparser.utils.ArgumentUtils;
 import redactedrice.universalrandomizer.userobjectapis.MultiGetter;
 
 public class MultiPoolParser extends BaseArgumentedLiteral {

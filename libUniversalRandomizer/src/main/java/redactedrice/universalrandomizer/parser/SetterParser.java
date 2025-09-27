@@ -7,10 +7,10 @@ import java.util.Map;
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
+import redactedrice.modularparser.literal.argumented.ArgumentUtils;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
 import redactedrice.modularparser.literal.argumented.TypeEnforcer;
-import redactedrice.modularparser.utils.ArgumentUtils;
 import redactedrice.reflectionhelpers.utils.ReflectionUtils;
 import redactedrice.universalrandomizer.userobjectapis.Setter;
 
@@ -19,7 +19,7 @@ public class SetterParser extends BaseArgumentedLiteral {
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
     		new String[] {ARGS_NAMES[0]},
             new String[] {}, new Object[] {}, 
-            new ArgumentParser[] {new TypeEnforcer<>(String.class)});
+            new ArgumentParser[] {new TypeEnforcer<>(false, String.class)}); // non null
 
     public SetterParser() {
         this(null);
