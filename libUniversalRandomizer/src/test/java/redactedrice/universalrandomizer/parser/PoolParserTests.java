@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Test;
 import redactedrice.modularparser.core.ModularParser;
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.modularparser.literal.LiteralSupporter;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.universalrandomizer.pool.EliminatePoolSet;
 import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
 import redactedrice.universalrandomizer.pool.ReusePool;
@@ -80,24 +80,19 @@ class PoolParserTests {
     void tryEvaluateObject_reuse() {
         List<SimpleObject> soList = SimpleObjectUtils.soList(3);
         soList.add(soList.get(0)); // add a duplicate
-        Map<String, Object> args = Map.of("from", soList.stream(), "onuse", "keep", "duplicates",
-                "keep");
+        Map<String, Object> args = Map.of("from", soList.stream(), "onuse", true, "duplicates",
+                true, "depth", 1); // default depth is added even though unused
         Response<Object> result = testee.tryEvaluateObject(args);
         assertTrue(result.wasValueReturned());
         ReusePool<SimpleObject> casted = (ReusePool<SimpleObject>) result.getValue();
         assertEquals(4, casted.size());
 
         // Try some other values
-        args = Map.of("from", soList.stream(), "onuse", "keep", "duplicates", "remove");
+        args = Map.of("from", soList.stream(), "onuse", true, "duplicates", false, "depth", 1);
         result = testee.tryEvaluateObject(args);
         assertTrue(result.wasValueReturned());
         casted = (ReusePool<SimpleObject>) result.getValue();
         assertEquals(3, casted.size());
-
-        // Bad args
-        args = Map.of("from", soList.stream(), "onuse", "keep", "duplicates", "bad");
-        result = testee.tryEvaluateObject(args);
-        assertTrue(result.wasError());
     }
 
     @SuppressWarnings("unchecked")
@@ -105,28 +100,21 @@ class PoolParserTests {
     void tryEvaluateObject_eliminate() {
         List<SimpleObject> soList = SimpleObjectUtils.soList(3);
         soList.add(soList.get(0)); // add a duplicate
-        Map<String, Object> args = Map.of("from", soList.stream(), "onuse", "remove",
-                "duplicates", "keep", "depth", 3);
+        Map<String, Object> args = Map.of("from", soList.stream(), "onuse", false, "duplicates",
+                true, "depth", 3);
         Response<Object> result = testee.tryEvaluateObject(args);
         assertTrue(result.wasValueReturned());
         EliminatePoolSet<SimpleObject> casted = (EliminatePoolSet<SimpleObject>) result.getValue();
         assertEquals(4, casted.originalPoolSize());
         assertEquals(3, casted.maxDepth());
 
-        // Try some other values
-        args = Map.of("from", soList.stream(), "onuse", "remove", "duplicates", "remove", "depth",
-                "unlimited");
+        // Try some other values (-1 is our special value handled ahead of time by the base class)
+        args = Map.of("from", soList.stream(), "onuse", false, "duplicates", false, "depth", -1);
         result = testee.tryEvaluateObject(args);
         assertTrue(result.wasValueReturned());
         casted = (EliminatePoolSet<SimpleObject>) result.getValue();
         assertEquals(3, casted.originalPoolSize());
         assertEquals(-1, casted.maxDepth());
-
-        // Bad args
-        args = Map.of("from", soList.stream(), "onuse", "false", "duplicates", "keep", "depth",
-                "bad");
-        result = testee.tryEvaluateObject(args);
-        assertTrue(result.wasError());
     }
 
     @Test

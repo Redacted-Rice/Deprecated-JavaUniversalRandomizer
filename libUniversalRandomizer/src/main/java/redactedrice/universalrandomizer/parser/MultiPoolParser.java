@@ -17,7 +17,7 @@ public class MultiPoolParser extends BaseArgumentedLiteral {
     protected static final Object[] ARGS_DEFAULTS = new Object[] {"reuse", "times", "not supplied",
             "allow", 1};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
-    		new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {ARGS_NAMES[2]},
+            new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {ARGS_NAMES[2]},
             new Object[] {ARGS_DEFAULTS[2]}, null);
 
     public MultiPoolParser() {
@@ -50,14 +50,6 @@ public class MultiPoolParser extends BaseArgumentedLiteral {
             return allErrors;
         }
 
-        // if (Boolean.TRUE.equals(reuse.getValue())) {
-        // Map<Object, RandomizerPool<Object>> poolMap = new HashMap<>();
-        // return Response.is(MultiPool.create(poolMap, getter.getValue()));
-        // } else {
-        // return Response.is(EliminatePoolSet.create(
-        // EliminatePool.create(removeDupes.getValue(), values.getValue().toList()),
-        // depth.getValue()));
-        // }
         return Response.notHandled();
     }
 }

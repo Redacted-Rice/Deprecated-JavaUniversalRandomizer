@@ -18,7 +18,7 @@ class WrapperArgumentUtilsTests {
     @Test
     void argToMutliGetter() {
         int soInt = 1;
-        Getter<SimpleObject, Integer> soGetInt = (so) -> so.getIntField();
+        Getter<SimpleObject, Integer> soGetInt = so -> so.getIntField();
         MultiGetter<SimpleObject, Integer> soMultiGetInt = (so, cnt) -> so.getIntField();
 
         String getArgName = "get";

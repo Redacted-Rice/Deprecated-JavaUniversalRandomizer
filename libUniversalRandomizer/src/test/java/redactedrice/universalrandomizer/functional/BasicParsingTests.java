@@ -113,8 +113,8 @@ class BasicParsingTests {
         // Run parser
         reader.setReader(new BufferedReader(new StringReader(script)));
         boolean result = parser.parse();
-        List<String> logs = logger.getLogs();
-        assertTrue(logs.isEmpty());
+        String logs = logger.getLogsCombined();
+        assertTrue(logs.isBlank(), logs);
         assertTrue(result);
 
         assertEquals(ReusePool.class, varParser.getVariableValue("intPool").getValue().getClass());
