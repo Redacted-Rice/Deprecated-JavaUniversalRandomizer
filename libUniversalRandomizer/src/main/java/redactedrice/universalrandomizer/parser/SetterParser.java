@@ -19,7 +19,7 @@ public class SetterParser extends BaseArgumentedLiteral {
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
     		new String[] {ARGS_NAMES[0]},
             new String[] {}, new Object[] {}, 
-            new ArgumentParser[] {new TypeEnforcer<>(false, String.class)}); // non null
+            new ArgumentParser[] {new TypeEnforcer<>(String.class)});
 
     public SetterParser() {
         this(null);

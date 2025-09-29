@@ -19,7 +19,7 @@ public class SelectParser extends BaseArgumentedChainableLiteral {
     private static final String[] ARGS_NAMES = new String[] {"from", "by"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
     		new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {}, new Object[] {}, 
-            new ArgumentParser[] {new TypeAny(false), new ArgParserGetter()}); // non null
+            new ArgumentParser[] {new TypeAny(false), new ArgParserGetter()});
 
     public SelectParser() {
         this(null);

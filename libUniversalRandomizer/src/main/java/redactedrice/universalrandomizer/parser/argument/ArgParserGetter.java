@@ -6,10 +6,10 @@ import redactedrice.modularparser.literal.argumented.ArgumentParserBase;
 import redactedrice.universalrandomizer.parser.GetterParser;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 
-public class ArgParserGetter extends ArgumentParserBase {
+public class ArgParserGetter extends ArgumentParserBase<Getter<?,?>> {
 
     public ArgParserGetter() {
-		super(false); // non null
+		super(Getter.class, false); // non null
 	}
 
 	@Override

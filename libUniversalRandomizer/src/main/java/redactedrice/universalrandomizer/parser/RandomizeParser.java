@@ -24,7 +24,7 @@ public class RandomizeParser extends BaseArgumentedLiteral {
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
     		new String[] {ARGS_NAMES[0], ARGS_NAMES[1], ARGS_NAMES[2]}, new String[] {},
             new String[] {}, 
-            new ArgumentParser[] {new TypeAny(false), new ArgParserSetter(), new TypeAny(false)}); // non null
+            new ArgumentParser[] {new TypeAny(false), new ArgParserSetter(), new TypeAny(false)});
     
     protected Random rand;
 

@@ -29,8 +29,8 @@ public class PoolParser extends BaseArgumentedChainableLiteral {
     		new String[] {ARGS_NAMES[0]},
             new String[] {ARGS_NAMES[1], ARGS_NAMES[2], ARGS_NAMES[3]}, new Object[] {"keep", "keep", 1},
             new ArgumentParser[] {new TypeAny(false), 
-            		new TypeEnforcer<>(false, String.class), new TypeEnforcer<>(false, String.class), 
-            		new ArgParserIntSpecialVal(false, "unlimited", -1)});
+            		new TypeEnforcer<>(String.class), new TypeEnforcer<>(String.class), 
+            		new ArgParserIntSpecialVal("unlimited", -1)});
 
     
     public PoolParser() {
