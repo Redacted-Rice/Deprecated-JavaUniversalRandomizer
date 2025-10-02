@@ -29,14 +29,14 @@ public class GroupParser extends BaseArgumentedChainableLiteral {
         super(GroupParser.class.getSimpleName(), "Group", grouper, ARGS_NAMES[0], ARGS_DEF);
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
         Response<Stream<Object>> stream = ArgumentUtils.argToStream(ARGS_NAMES[0], args);
-        Response<Getter<Object, Object>> getter = GetterParser.parse(args.get(ARGS_NAMES[1]));
-        Response<Object> combined = Response.combineErrors(stream, getter);
-        if (combined.wasError()) {
-            return combined;
+        if (stream.wasError()) {
+            return stream.convert(Object.class);
         }
-        return Response.is(StreamUtils.group(stream.getValue(), getter.getValue()));
+        Getter<Object, Object> getter = (Getter<Object, Object>) args.get(ARGS_NAMES[1]);
+        return Response.is(StreamUtils.group(stream.getValue(), getter));
     }
 }

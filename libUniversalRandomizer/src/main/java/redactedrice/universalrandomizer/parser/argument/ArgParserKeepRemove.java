@@ -12,4 +12,9 @@ public class ArgParserKeepRemove extends ArgParserStringEnum<Boolean> {
     public ArgParserKeepRemove() {
         super(Map.of(TRUE_NAME, true, FALSE_NAME, false));
     }
+
+    @Override
+    protected Class<?> expectedType() {
+        return Boolean.class;
+    }
 }

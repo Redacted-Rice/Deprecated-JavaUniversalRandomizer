@@ -14,9 +14,6 @@ public class ArgParserGetter extends ArgumentParserBase {
 
     @Override
     protected Response<Object> tryParseNonNullArgument(Response<Object> parsed, String argument) {
-        if (parsed.wasValueReturned() && parsed.getValue() instanceof Getter<?, ?>) {
-            return parsed;
-        }
         return GetterParser.parsePath(argument).convert(Object.class);
     }
 

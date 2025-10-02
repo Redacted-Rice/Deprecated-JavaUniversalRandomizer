@@ -18,7 +18,7 @@ import redactedrice.universalrandomizer.utils.StreamUtils;
 public class SelectParser extends BaseArgumentedChainableLiteral {
     private static final String[] ARGS_NAMES = new String[] {"from", "by"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
-    		new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {}, new Object[] {}, 
+            new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {}, new Object[] {},
             new ArgumentParser[] {new TypeAny(false), new ArgParserGetter()});
 
     public SelectParser() {
@@ -29,14 +29,14 @@ public class SelectParser extends BaseArgumentedChainableLiteral {
         super(SelectParser.class.getSimpleName(), "Select", grouper, ARGS_NAMES[0], ARGS_DEF);
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
         Response<Stream<Object>> stream = ArgumentUtils.argToStream(ARGS_NAMES[0], args);
-        Response<Getter<Object, Object>> getter = GetterParser.parse(args.get(ARGS_NAMES[1]));
-        Response<Object> combined = Response.combineErrors(stream, getter);
-        if (combined.wasError()) {
-            return combined;
+        if (stream.wasError()) {
+            return stream.convert(Object.class);
         }
-        return Response.is(StreamUtils.field(stream.getValue(), getter.getValue()));
+        Getter<Object, Object> getter = (Getter<Object, Object>) args.get(ARGS_NAMES[1]);
+        return Response.is(StreamUtils.field(stream.getValue(), getter));
     }
 }
