@@ -6,20 +6,19 @@ import java.util.Map;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
+import redactedrice.modularparser.literal.argumented.ArgParserUnquotedString;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentUtils;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
-import redactedrice.modularparser.literal.argumented.TypeEnforcer;
 import redactedrice.reflectionhelpers.utils.ReflectionUtils;
 import redactedrice.universalrandomizer.userobjectapis.Setter;
 
 public class SetterParser extends BaseArgumentedLiteral {
     protected static final String[] ARGS_NAMES = new String[] {"field"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
-    		new String[] {ARGS_NAMES[0]},
-            new String[] {}, new Object[] {}, 
-            new ArgumentParser[] {new TypeEnforcer<>(String.class)});
+            new String[] {ARGS_NAMES[0]}, new String[] {}, new Object[] {},
+            new ArgumentParser[] {new ArgParserUnquotedString()});
 
     public SetterParser() {
         this(null);
@@ -31,7 +30,7 @@ public class SetterParser extends BaseArgumentedLiteral {
 
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
-    	// We use type enforcers so the cast is safe
+        // We use type enforcers so the cast is safe
         String path = (String) args.get(ARGS_NAMES[0]);
         return parsePath(path).convert(Object.class);
     }

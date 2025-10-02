@@ -99,7 +99,7 @@ class BasicParsingTests {
     }
 
     @SuppressWarnings("unchecked")
-    public void testBasicCase(String script) {
+    public void testBasicCase(String script, boolean checkIntermediates) {
         parser.configureModules();
 
         List<SimpleObject> soList = SimpleObjectUtils.soList(3);
@@ -117,9 +117,12 @@ class BasicParsingTests {
         assertTrue(logs.isBlank(), logs);
         assertTrue(result);
 
-        assertEquals(ReusePool.class, varParser.getVariableValue("intPool").getValue().getClass());
-        assertEquals(3,
-                ((ReusePool<Object>) varParser.getVariableValue("intPool").getValue()).size());
+        if (checkIntermediates) {
+            assertEquals(ReusePool.class,
+                    varParser.getVariableValue("intPool").getValue().getClass());
+            assertEquals(3,
+                    ((ReusePool<Object>) varParser.getVariableValue("intPool").getValue()).size());
+        }
         // can't really verify the setter either - get class returns lambda
         assertEquals(3, soList.size());
         List<Integer> foundInts = soList.stream().map(SimpleObject::getIntField).toList();
@@ -136,7 +139,7 @@ class BasicParsingTests {
                 var intPool = Pool(from intStream, onuse "keep", duplicates "keep")
                 var setInt = Setter(field "intField")
                 Randomize(from soList, set setInt, using intPool)
-                """);
+                """, true);
     }
 
     @Test
@@ -146,6 +149,15 @@ class BasicParsingTests {
                 var intPool = Pool(from intStream, onuse keep, duplicates keep)
                 var setInt = Setter(field intField)
                 Randomize(from soList, set setInt, using intPool)
-                """);
+                """, true);
+    }
+
+    @Test
+    void basicCase_oneline() {
+        testBasicCase("""
+                Randomize(from soList, set intField, using Pool(
+                    from Select(from soList, by intField), 
+                    onuse keep, duplicates keep))
+                """, false);
     }
 }
