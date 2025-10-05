@@ -34,7 +34,7 @@ import redactedrice.modularparser.reserved.DefaultReservedWordSupporter;
 import redactedrice.modularparser.scope.DefaultScopeSupporter;
 import redactedrice.modularparser.scope.DefaultScopedVarConstParser;
 import redactedrice.universalrandomizer.parser.GetterParser;
-import redactedrice.universalrandomizer.parser.PoolParser;
+import redactedrice.universalrandomizer.parser.SinglePoolParser;
 import redactedrice.universalrandomizer.parser.RandomizeParser;
 import redactedrice.universalrandomizer.parser.SelectParser;
 import redactedrice.universalrandomizer.parser.SetterParser;
@@ -87,7 +87,7 @@ class BasicParsingTests {
         parser.addModule(new SimpleObjectLiteralParser(parenGrouper));
 
         parser.addModule(new GetterParser(parenGrouper));
-        parser.addModule(new PoolParser(parenGrouper));
+        parser.addModule(new SinglePoolParser(parenGrouper));
         parser.addModule(new RandomizeParser(rand, parenGrouper));
         parser.addModule(new SelectParser(parenGrouper));
         parser.addModule(new SetterParser(parenGrouper));

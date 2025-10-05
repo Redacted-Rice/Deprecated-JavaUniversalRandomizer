@@ -3,7 +3,6 @@ package redactedrice.universalrandomizer.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -73,29 +72,5 @@ class GetterParserTests {
         SimpleObject testObj = new SimpleObject("so1", 1);
         assertEquals(testObj.intField, ((Getter<Object, Object>) result.getValue()).get(testObj));
         assertNull(((Getter<Object, Object>) result.getValue()).get("some bad object"));
-    }
-
-    @Test
-    void parse() {
-        SimpleObject testObj = new SimpleObject("so1", 1);
-
-        Response<Getter<Object, Object>> result = GetterParser.parse("intField");
-        assertTrue(result.wasValueReturned());
-        assertEquals(testObj.intField, ((Getter<Object, Object>) result.getValue()).get(testObj));
-        assertNull(((Getter<Object, Object>) result.getValue()).get("some bad object"));
-
-        Getter<SimpleObject, Integer> intGetter = o -> o.intField;
-        result = GetterParser.parse((Object) intGetter);
-        assertTrue(result.wasValueReturned());
-        assertEquals(testObj.intField, ((Getter<Object, Object>) result.getValue()).get(testObj));
-        // For now this is unsafe and throws. In the future we may make it safe and instead
-        // return null
-        Getter<Object, Object> resultAsGetter = ((Getter<Object, Object>) result.getValue());
-        assertThrows(ClassCastException.class, () -> {
-            resultAsGetter.get("some bad object");
-        });
-
-        result = GetterParser.parse(5);
-        assertTrue(result.wasError());
     }
 }

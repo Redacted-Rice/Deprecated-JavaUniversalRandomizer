@@ -19,7 +19,7 @@ import redactedrice.universalrandomizer.randomize.Randomizer;
 import redactedrice.universalrandomizer.randomize.SingleRandomizer;
 import redactedrice.universalrandomizer.userobjectapis.Setter;
 
-// TODO: Type for pool
+
 public class RandomizeParser extends BaseArgumentedLiteral {
     protected static final String[] ARGS_NAMES = new String[] {"from", "set", "using"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
@@ -38,7 +38,6 @@ public class RandomizeParser extends BaseArgumentedLiteral {
         this.rand = rand;
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
         Response<Stream<Object>> stream = ArgumentUtils.argToStream(ARGS_NAMES[0], args);
@@ -46,8 +45,10 @@ public class RandomizeParser extends BaseArgumentedLiteral {
             return stream.convert(Object.class);
         }
 
-        Setter<Object, Object> setter = (Setter<Object, Object>) args.get(ARGS_NAMES[1]);
-        RandomizerSinglePool<Object> pool = (RandomizerSinglePool<Object>) args.get(ARGS_NAMES[2]);
+        @SuppressWarnings("unchecked")
+		Setter<Object, Object> setter = (Setter<Object, Object>) args.get(ARGS_NAMES[1]);
+        @SuppressWarnings("unchecked")
+		RandomizerSinglePool<Object> pool = (RandomizerSinglePool<Object>) args.get(ARGS_NAMES[2]);
 
         Randomizer<Object, Object> randomizer = SingleRandomizer.create(setter);
         return Response.is(randomizer.perform(stream.getValue(), pool, rand));

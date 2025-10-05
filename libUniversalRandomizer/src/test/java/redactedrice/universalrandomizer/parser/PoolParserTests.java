@@ -18,7 +18,6 @@ import redactedrice.modularparser.lineformer.Grouper;
 import redactedrice.modularparser.literal.LiteralSupporter;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.universalrandomizer.pool.EliminatePoolSet;
-import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
 import redactedrice.universalrandomizer.pool.ReusePool;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;
 import redactedrice.universalrandomizer.testsupport.SimpleObjectUtils;
@@ -27,9 +26,9 @@ class PoolParserTests {
     private ModularParser parser;
     private LiteralSupporter literalSupporter;
     private Grouper grouper;
-    private PoolParser testee;
+    private SinglePoolParser testee;
 
-    static final String NAME = PoolParser.class.getSimpleName();
+    static final String NAME = SinglePoolParser.class.getSimpleName();
     static final String KEYWORD = "pool";
 
     @BeforeEach
@@ -39,7 +38,7 @@ class PoolParserTests {
         grouper = mock(Grouper.class);
 
         when(parser.getSupporterOfType(LiteralSupporter.class)).thenReturn(literalSupporter);
-        testee = new PoolParser(grouper);
+        testee = new SinglePoolParser(grouper);
         testee.setParser(parser);
         testee.setModuleRefs();
     }
@@ -48,7 +47,7 @@ class PoolParserTests {
     void defaultGrouper() {
         BaseArgumentedChainableLiteral.setDefaultGrouper(grouper);
         assertEquals(grouper, BaseArgumentedChainableLiteral.getDefaultGrouper());
-        PoolParser defaultGrouper = new PoolParser();
+        SinglePoolParser defaultGrouper = new SinglePoolParser();
         assertEquals(grouper, defaultGrouper.getGrouper());
 
         // Set it back to null for other tests and test that constructor ensures not null
@@ -115,24 +114,5 @@ class PoolParserTests {
         casted = (EliminatePoolSet<SimpleObject>) result.getValue();
         assertEquals(3, casted.originalPoolSize());
         assertEquals(-1, casted.maxDepth());
-    }
-
-    @Test
-    void parse() {
-        List<SimpleObject> soList = SimpleObjectUtils.soList(3);
-
-        Response<RandomizerSinglePool<Object>> result = PoolParser.parse(soList);
-        assertTrue(result.wasValueReturned());
-        ReusePool<Object> asPool = (ReusePool<Object>) result.getValue();
-        assertEquals(3, asPool.size());
-
-        RandomizerSinglePool<SimpleObject> pool = ReusePool.create(soList);
-        result = PoolParser.parse((Object) pool);
-        assertTrue(result.wasValueReturned());
-        asPool = (ReusePool<Object>) result.getValue();
-        assertEquals(3, asPool.size());
-
-        result = PoolParser.parse(5);
-        assertTrue(result.wasError());
     }
 }

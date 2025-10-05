@@ -30,12 +30,25 @@ public class ConditionParser extends BaseArgumentedLiteral {
     }
 
     @SuppressWarnings("unchecked")
+	public static int safeCompare(Object a, Object b) {
+        if (a == null && b == null) return 0;
+        if (a == null) return -1;
+        if (b == null) return 1;
+
+        try {
+            return ((Comparable<Object>)a).compareTo(b);
+        } catch (NullPointerException | ClassCastException e) {
+            throw new IllegalArgumentException("Cannot compare " + a + " to " + b, e);
+        }
+    }
+    
+    @SuppressWarnings("unchecked")
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
-        Getter<Object, Comparable<Object>> getter = (Getter<Object, Comparable<Object>>) args
+        Getter<Object, Object> getter = (Getter<Object, Object>) args
                 .get(ARGS_NAMES[0]);
         Comparison comp = (Comparison) args.get(ARGS_NAMES[1]);
-        Comparable<Object> arg = (Comparable<Object>) args.get(ARGS_NAMES[2]);
-        return Response.is(SimpleCondition.create(getter, comp, arg));
+        Object arg = args.get(ARGS_NAMES[2]);
+        return Response.is(SimpleCondition.create(getter, comp, arg, ConditionParser::safeCompare));
     }
 }

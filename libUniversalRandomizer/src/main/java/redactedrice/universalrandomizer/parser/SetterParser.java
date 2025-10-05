@@ -47,14 +47,4 @@ public class SetterParser extends BaseArgumentedLiteral {
         };
         return Response.is(setter);
     }
-
-    @SuppressWarnings("unchecked")
-    public static Response<Setter<Object, Object>> parse(Object setter) {
-        if (setter instanceof Setter<?, ?> asSetter) {
-            return Response.is((Setter<Object, Object>) asSetter);
-        } else if (setter instanceof String asString) {
-            return parsePath(asString);
-        }
-        return Response.error("Failed to parse Setter object or path string: " + setter);
-    }
 }

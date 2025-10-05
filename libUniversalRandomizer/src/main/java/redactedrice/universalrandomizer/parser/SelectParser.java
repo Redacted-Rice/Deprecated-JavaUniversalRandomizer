@@ -29,14 +29,14 @@ public class SelectParser extends BaseArgumentedChainableLiteral {
         super(SelectParser.class.getSimpleName(), "Select", grouper, ARGS_NAMES[0], ARGS_DEF);
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
         Response<Stream<Object>> stream = ArgumentUtils.argToStream(ARGS_NAMES[0], args);
         if (stream.wasError()) {
             return stream.convert(Object.class);
         }
-        Getter<Object, Object> getter = (Getter<Object, Object>) args.get(ARGS_NAMES[1]);
+        @SuppressWarnings("unchecked")
+		Getter<Object, Object> getter = (Getter<Object, Object>) args.get(ARGS_NAMES[1]);
         return Response.is(StreamUtils.field(stream.getValue(), getter));
     }
 }

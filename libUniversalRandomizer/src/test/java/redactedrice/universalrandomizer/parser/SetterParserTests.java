@@ -3,7 +3,6 @@ package redactedrice.universalrandomizer.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -78,38 +77,5 @@ class SetterParserTests {
         assertEquals(2, testObj.intField);
         assertFalse(((Setter<Object, Object>) result.getValue()).setReturn(testObj, "bad"));
         assertEquals(2, testObj.intField);
-    }
-
-    @Test
-    void parse() {
-        SimpleObject testObj = new SimpleObject("so1", 1);
-
-        Response<Setter<Object, Object>> result = SetterParser.parse("setIntFieldReturn()");
-        assertTrue(result.wasValueReturned());
-        assertTrue(((Setter<Object, Object>) result.getValue()).setReturn(testObj, 2));
-        assertEquals(2, testObj.intField);
-        // Setter doesn't allow negative
-        assertFalse(((Setter<Object, Object>) result.getValue()).setReturn(testObj, -1));
-        assertEquals(2, testObj.intField);
-        assertFalse(((Setter<Object, Object>) result.getValue()).setReturn(testObj, "bad"));
-        assertEquals(2, testObj.intField);
-
-        Setter<SimpleObject, Integer> intSetter = SimpleObject::setIntFieldReturn;
-        result = SetterParser.parse((Object) intSetter);
-        assertTrue(result.wasValueReturned());
-        assertTrue(((Setter<Object, Object>) result.getValue()).setReturn(testObj, 2));
-        assertEquals(2, testObj.intField);
-        // Setter doesn't allow negative
-        assertFalse(((Setter<Object, Object>) result.getValue()).setReturn(testObj, -1));
-        assertEquals(2, testObj.intField);
-        // For now this is unsafe and throws. In the future we may make it safe and instead
-        // return null
-        Setter<Object, Object> resultAsSetter = ((Setter<Object, Object>) result.getValue());
-        assertThrows(ClassCastException.class, () -> {
-            resultAsSetter.setReturn(testObj, "bad");
-        });
-
-        result = SetterParser.parse(5);
-        assertTrue(result.wasError());
     }
 }

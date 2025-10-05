@@ -1,31 +1,22 @@
 package redactedrice.universalrandomizer.parser.argument;
 
 
-import java.util.HashMap;
-import java.util.Map;
+import redactedrice.modularparser.core.Response;
+import redactedrice.modularparser.literal.argumented.ArgumentParserBase;
 
-import redactedrice.modularparser.literal.argumented.ArgParserStringEnum;
-import redactedrice.universalrandomizer.condition.Comparison;
-
-public class ArgParserComparable extends ArgParserStringEnum<Comparison> {
-    public static final String TRUE_NAME = "keep";
-    public static final String FALSE_NAME = "remove";
+public class ArgParserComparable extends ArgumentParserBase {
 
     public ArgParserComparable() {
-        super(makeValuesMap());
+        super(false); // non null
     }
 
-    protected static Map<String, Comparison> makeValuesMap() {
-        Map<String, Comparison> map = new HashMap<>();
-        for (Comparison c : Comparison.values()) {
-            map.put(c.name(), c);           // "EQUAL" → EQUAL
-            map.put(c.getSymbol(), c);      // "==" → EQUAL
-        }
-        return map;
+    @Override
+    protected Response<Object> tryParseNonNullArgument(Response<Object> parsed, String argument) {
+        return Response.notHandled();
     }
 
     @Override
     protected Class<?> expectedType() {
-        return Comparison.class;
+        return Comparable.class;
     }
 }

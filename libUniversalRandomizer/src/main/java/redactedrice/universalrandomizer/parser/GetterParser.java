@@ -46,14 +46,4 @@ public class GetterParser extends BaseArgumentedLiteral {
         };
         return Response.is(getter);
     }
-
-    @SuppressWarnings("unchecked")
-    public static Response<Getter<Object, Object>> parse(Object getter) {
-        if (getter instanceof Getter<?, ?> asGetter) {
-            return Response.is((Getter<Object, Object>) asGetter);
-        } else if (getter instanceof String asString) {
-            return parsePath(asString);
-        }
-        return Response.error("Failed to parse Getter object or path string: " + getter);
-    }
 }

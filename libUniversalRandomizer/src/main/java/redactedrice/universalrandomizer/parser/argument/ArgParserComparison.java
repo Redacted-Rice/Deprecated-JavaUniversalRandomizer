@@ -8,9 +8,6 @@ import redactedrice.modularparser.literal.argumented.ArgParserStringEnum;
 import redactedrice.universalrandomizer.condition.Comparison;
 
 public class ArgParserComparison extends ArgParserStringEnum<Comparison> {
-    public static final String TRUE_NAME = "keep";
-    public static final String FALSE_NAME = "remove";
-
     public ArgParserComparison() {
         super(makeValuesMap());
     }

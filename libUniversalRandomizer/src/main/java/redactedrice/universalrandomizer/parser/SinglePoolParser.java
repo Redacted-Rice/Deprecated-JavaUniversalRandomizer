@@ -1,7 +1,6 @@
 package redactedrice.universalrandomizer.parser;
 
 
-import java.util.Collection;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -13,7 +12,6 @@ import redactedrice.modularparser.literal.argumented.ArgumentUtils;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.modularparser.literal.argumented.TypeAny;
-import redactedrice.reflectionhelpers.utils.ConversionUtils;
 import redactedrice.universalrandomizer.parser.argument.ArgParserKeepRemove;
 import redactedrice.universalrandomizer.pool.EliminatePool;
 import redactedrice.universalrandomizer.pool.EliminatePoolSet;
@@ -21,7 +19,7 @@ import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
 import redactedrice.universalrandomizer.pool.ReusePool;
 
 // TODO: Type for streamable
-public class PoolParser extends BaseArgumentedChainableLiteral {
+public class SinglePoolParser extends BaseArgumentedChainableLiteral {
     protected static final String[] ARGS_NAMES = new String[] {"from", "onuse", "duplicates",
             "depth"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
@@ -31,12 +29,12 @@ public class PoolParser extends BaseArgumentedChainableLiteral {
             new ArgumentParser[] {new TypeAny(false), new ArgParserKeepRemove(),
                     new ArgParserKeepRemove(), new ArgParserIntSpecialVal("unlimited", -1)});
 
-    public PoolParser() {
+    public SinglePoolParser() {
         this(null);
     }
 
-    public PoolParser(Grouper grouper) {
-        super(PoolParser.class.getSimpleName(), "Pool", grouper, ARGS_NAMES[0], ARGS_DEF);
+    public SinglePoolParser(Grouper grouper) {
+        super(SinglePoolParser.class.getSimpleName(), "Pool", grouper, ARGS_NAMES[0], ARGS_DEF);
     }
 
     @Override
@@ -53,23 +51,15 @@ public class PoolParser extends BaseArgumentedChainableLiteral {
         // Type/special value/non null already checked
         int depth = (int) args.get(ARGS_NAMES[3]);
 
-        if (reuse) {
-            return Response.is(ReusePool.create(removeDupes, values.getValue().toList()));
-        } else {
-            return Response.is(EliminatePoolSet
-                    .create(EliminatePool.create(removeDupes, values.getValue().toList()), depth));
-        }
+        return Response.is(makePool(values.getValue(), reuse, removeDupes, depth));
     }
-
-    @SuppressWarnings("unchecked")
-    public static Response<RandomizerSinglePool<Object>> parse(Object pool) {
-        if (pool instanceof RandomizerSinglePool<?> asPool) {
-            return Response.is((RandomizerSinglePool<Object>) asPool);
+    
+    public static RandomizerSinglePool<Object> makePool(Stream<Object> stream, boolean reuse, boolean removeDupes, int depth) {
+        if (reuse) {
+            return ReusePool.create(removeDupes, stream.toList());
+        } else {
+            return EliminatePoolSet
+                    .create(EliminatePool.create(removeDupes, stream.toList()), depth);
         }
-        Collection<Object> asCollection = ConversionUtils.convertToCollection(pool);
-        if (asCollection.size() > 1) {
-            return Response.is(ReusePool.create(asCollection));
-        }
-        return Response.error("Failed to parse Pool object or collection/stream: " + pool);
     }
 }
