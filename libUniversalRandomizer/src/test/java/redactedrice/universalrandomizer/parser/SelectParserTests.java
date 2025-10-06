@@ -80,9 +80,6 @@ class SelectParserTest {
         assertTrue(result.wasValueReturned());
         assertIterableEquals(expectedInts, ((Stream<?>) result.getValue()).toList());
 
-        // Test bad args
-        args = Map.of("from", new SimpleObject("single", 1), "by", intGetter);
-        result = testee.tryEvaluateObject(args);
-        assertTrue(result.wasError());
+        // Bad args are not allowed and don't need graceful handling
     }
 }

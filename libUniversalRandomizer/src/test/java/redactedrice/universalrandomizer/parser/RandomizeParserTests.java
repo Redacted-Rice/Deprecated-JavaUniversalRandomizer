@@ -97,7 +97,7 @@ class RandomizeParserTests {
 
         Setter<SimpleObject, Integer> setter = SimpleObject::setIntFieldReturn;
 
-        Map<String, Object> args = Map.of("set", setter, "from", soList, "using", pool);
+        Map<String, Object> args = Map.of("set", setter, "from", soList.stream(), "using", pool);
         Response<Object> result = testee.tryEvaluateObject(args);
         assertTrue(result.wasValueReturned());
         assertTrue((Boolean) result.getValue());
@@ -106,9 +106,6 @@ class RandomizeParserTests {
         List<Integer> found = soList.stream().map(SimpleObject::getIntField).toList();
         assertIterableEquals(expected, found);
 
-        // Test bad value
-        args = Map.of("set", setter, "from", 5, "using", pool);
-        assertTrue(testee.tryEvaluateObject(args).wasError());
-        assertTrue((Boolean) result.getValue());
+        // Bad args are not allowed and don't need graceful handling
     }
 }

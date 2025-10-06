@@ -7,11 +7,10 @@ import java.util.stream.Stream;
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
 import redactedrice.modularparser.literal.argumented.ArgParserIntSpecialVal;
+import redactedrice.modularparser.literal.argumented.ArgParserStream;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
-import redactedrice.modularparser.literal.argumented.ArgumentUtils;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
-import redactedrice.modularparser.literal.argumented.TypeAny;
 import redactedrice.universalrandomizer.parser.argument.ArgParserKeepRemove;
 import redactedrice.universalrandomizer.pool.EliminatePool;
 import redactedrice.universalrandomizer.pool.EliminatePoolSet;
@@ -26,7 +25,7 @@ public class SinglePoolParser extends BaseArgumentedChainableLiteral {
             new String[] {ARGS_NAMES[0]},
             new String[] {ARGS_NAMES[1], ARGS_NAMES[2], ARGS_NAMES[3]},
             new Object[] {ArgParserKeepRemove.TRUE_NAME, ArgParserKeepRemove.TRUE_NAME, 1},
-            new ArgumentParser[] {new TypeAny(false), new ArgParserKeepRemove(),
+            new ArgumentParser[] {new ArgParserStream(false), new ArgParserKeepRemove(),
                     new ArgParserKeepRemove(), new ArgParserIntSpecialVal("unlimited", -1)});
 
     public SinglePoolParser() {
@@ -39,10 +38,8 @@ public class SinglePoolParser extends BaseArgumentedChainableLiteral {
 
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
-        Response<Stream<Object>> values = ArgumentUtils.argToStream(ARGS_NAMES[0], args);
-        if (values.wasError()) {
-            return values.convert(Object.class);
-        }
+        @SuppressWarnings("unchecked")
+		Stream<Object> values = (Stream<Object>) args.get(ARGS_NAMES[0]);
 
         // Boolean parsing already handled
         boolean reuse = (boolean) args.get(ARGS_NAMES[1]);
@@ -51,7 +48,7 @@ public class SinglePoolParser extends BaseArgumentedChainableLiteral {
         // Type/special value/non null already checked
         int depth = (int) args.get(ARGS_NAMES[3]);
 
-        return Response.is(makePool(values.getValue(), reuse, removeDupes, depth));
+        return Response.is(makePool(values, reuse, removeDupes, depth));
     }
     
     public static RandomizerSinglePool<Object> makePool(Stream<Object> stream, boolean reuse, boolean removeDupes, int depth) {
