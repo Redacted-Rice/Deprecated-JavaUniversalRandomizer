@@ -109,6 +109,24 @@ public class StreamUtils {
                 .sorted(RandomOrdering::sortBySortingValue).map(RandomOrdering::getObject);
     }
 
+    public static <R extends Comparable<? super R>, T> Stream<T> sort(Stream<T> stream,
+            Getter<T, R> sortBy, boolean reverse) {
+        Comparator<T> comparator = Comparator.comparing(sortBy::get);
+        if (reverse) {
+            comparator = comparator.reversed();
+        }
+        return stream.sorted(comparator);
+    }
+
+    public static <T extends Comparable<? super T>> Stream<T> sort(Stream<T> stream,
+            boolean reverse) {
+        if (!reverse) {
+            return stream.sorted();
+        } else {
+            return stream.sorted(Comparator.reverseOrder());
+        }
+    }
+
     // Consumes passed stream
     public static <R, T> Map<R, List<T>> group(Stream<T> stream, Getter<T, R> groupingFn) {
         if (stream == null || groupingFn == null) {

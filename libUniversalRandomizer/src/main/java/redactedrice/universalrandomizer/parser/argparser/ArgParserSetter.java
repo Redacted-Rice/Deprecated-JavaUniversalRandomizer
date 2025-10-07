@@ -1,12 +1,12 @@
-package redactedrice.universalrandomizer.parser.argument;
+package redactedrice.universalrandomizer.parser.argparser;
 
 
 import redactedrice.modularparser.core.Response;
-import redactedrice.modularparser.literal.argumented.ArgumentParserBase;
-import redactedrice.universalrandomizer.parser.SetterParser;
+import redactedrice.modularparser.literal.argumented.ArgumentParserSingleType;
+import redactedrice.universalrandomizer.parser.objects.SetterParser;
 import redactedrice.universalrandomizer.userobjectapis.Setter;
 
-public class ArgParserSetter extends ArgumentParserBase {
+public class ArgParserSetter extends ArgumentParserSingleType {
 
     public ArgParserSetter() {
         super(false); // non null

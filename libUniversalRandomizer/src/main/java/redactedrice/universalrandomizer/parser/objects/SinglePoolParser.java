@@ -1,4 +1,4 @@
-package redactedrice.universalrandomizer.parser;
+package redactedrice.universalrandomizer.parser.objects;
 
 
 import java.util.Map;
@@ -11,13 +11,12 @@ import redactedrice.modularparser.literal.argumented.ArgParserStream;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
-import redactedrice.universalrandomizer.parser.argument.ArgParserKeepRemove;
+import redactedrice.universalrandomizer.parser.argparser.ArgParserKeepRemove;
 import redactedrice.universalrandomizer.pool.EliminatePool;
 import redactedrice.universalrandomizer.pool.EliminatePoolSet;
 import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
 import redactedrice.universalrandomizer.pool.ReusePool;
 
-// TODO: Type for streamable
 public class SinglePoolParser extends BaseArgumentedChainableLiteral {
     protected static final String[] ARGS_NAMES = new String[] {"from", "onuse", "duplicates",
             "depth"};
@@ -39,7 +38,7 @@ public class SinglePoolParser extends BaseArgumentedChainableLiteral {
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
         @SuppressWarnings("unchecked")
-		Stream<Object> values = (Stream<Object>) args.get(ARGS_NAMES[0]);
+        Stream<Object> values = (Stream<Object>) args.get(ARGS_NAMES[0]);
 
         // Boolean parsing already handled
         boolean reuse = (boolean) args.get(ARGS_NAMES[1]);
@@ -50,13 +49,14 @@ public class SinglePoolParser extends BaseArgumentedChainableLiteral {
 
         return Response.is(makePool(values, reuse, removeDupes, depth));
     }
-    
-    public static RandomizerSinglePool<Object> makePool(Stream<Object> stream, boolean reuse, boolean removeDupes, int depth) {
+
+    public static RandomizerSinglePool<Object> makePool(Stream<Object> stream, boolean reuse,
+            boolean removeDupes, int depth) {
         if (reuse) {
             return ReusePool.create(removeDupes, stream.toList());
         } else {
-            return EliminatePoolSet
-                    .create(EliminatePool.create(removeDupes, stream.toList()), depth);
+            return EliminatePoolSet.create(EliminatePool.create(removeDupes, stream.toList()),
+                    depth);
         }
     }
 }

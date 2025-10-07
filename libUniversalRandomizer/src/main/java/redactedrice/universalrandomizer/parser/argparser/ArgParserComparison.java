@@ -1,4 +1,4 @@
-package redactedrice.universalrandomizer.parser.argument;
+package redactedrice.universalrandomizer.parser.argparser;
 
 
 import java.util.HashMap;

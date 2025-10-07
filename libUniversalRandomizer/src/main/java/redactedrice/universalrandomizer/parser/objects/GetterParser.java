@@ -1,4 +1,4 @@
-package redactedrice.universalrandomizer.parser;
+package redactedrice.universalrandomizer.parser.objects;
 
 
 import java.lang.reflect.InvocationTargetException;
@@ -11,7 +11,7 @@ import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentUtils;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
-import redactedrice.reflectionhelpers.utils.ReflectionUtils;
+import redactedrice.reflectionhelpers.utils.FunctionUtils;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 
 public class GetterParser extends BaseArgumentedLiteral {
@@ -38,7 +38,7 @@ public class GetterParser extends BaseArgumentedLiteral {
     public static Response<Getter<Object, Object>> parsePath(String path) {
         Getter<Object, Object> getter = o -> {
             try {
-                return ReflectionUtils.getVariable(o, ArgumentUtils.unquoteString(path));
+                return FunctionUtils.getVariable(o, ArgumentUtils.unquoteString(path));
             } catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException
                     | NoSuchMethodException | SecurityException | NoSuchFieldException e) {
                 return null;

@@ -1,10 +1,10 @@
-package redactedrice.universalrandomizer.parser.argument;
+package redactedrice.universalrandomizer.parser.argparser;
 
 
 import redactedrice.modularparser.core.Response;
-import redactedrice.modularparser.literal.argumented.ArgumentParserBase;
+import redactedrice.modularparser.literal.argumented.ArgumentParserSingleType;
 
-public class ArgParserComparable extends ArgumentParserBase {
+public class ArgParserComparable extends ArgumentParserSingleType {
 
     public ArgParserComparable() {
         super(false); // non null

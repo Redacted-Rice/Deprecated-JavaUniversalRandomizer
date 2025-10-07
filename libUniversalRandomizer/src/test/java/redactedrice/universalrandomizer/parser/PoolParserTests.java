@@ -17,6 +17,7 @@ import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
 import redactedrice.modularparser.literal.LiteralSupporter;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
+import redactedrice.universalrandomizer.parser.objects.SinglePoolParser;
 import redactedrice.universalrandomizer.pool.EliminatePoolSet;
 import redactedrice.universalrandomizer.pool.ReusePool;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;

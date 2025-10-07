@@ -1,4 +1,4 @@
-package redactedrice.universalrandomizer.parser;
+package redactedrice.universalrandomizer.parser.objects;
 
 
 import java.util.Map;
@@ -11,8 +11,8 @@ import redactedrice.modularparser.literal.argumented.ArgParserStream;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
-import redactedrice.universalrandomizer.parser.argument.ArgParserSinglePool;
-import redactedrice.universalrandomizer.parser.argument.ArgParserSetter;
+import redactedrice.universalrandomizer.parser.argparser.ArgParserSetter;
+import redactedrice.universalrandomizer.parser.argparser.ArgParserSinglePool;
 import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
 import redactedrice.universalrandomizer.randomize.Randomizer;
 import redactedrice.universalrandomizer.randomize.SingleRandomizer;

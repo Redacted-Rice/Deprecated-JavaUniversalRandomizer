@@ -1,11 +1,11 @@
-package redactedrice.universalrandomizer.parser.argument;
+package redactedrice.universalrandomizer.parser.argparser;
 
 
 import redactedrice.modularparser.core.Response;
-import redactedrice.modularparser.literal.argumented.ArgumentParserBase;
+import redactedrice.modularparser.literal.argumented.ArgumentParserSingleType;
 import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
 
-public class ArgParserSinglePool extends ArgumentParserBase {
+public class ArgParserSinglePool extends ArgumentParserSingleType {
 
     public ArgParserSinglePool() {
         super(false); // non null
