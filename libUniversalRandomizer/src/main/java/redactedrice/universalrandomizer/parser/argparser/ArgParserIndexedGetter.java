@@ -2,12 +2,12 @@ package redactedrice.universalrandomizer.parser.argparser;
 
 
 import redactedrice.modularparser.core.Response;
-import redactedrice.modularparser.literal.argumented.ArgumentParserSingleType;
+import redactedrice.modularparser.literal.argumented.ArgParserSingleType;
 import redactedrice.universalrandomizer.parser.objects.IndexedGetterParser;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 import redactedrice.universalrandomizer.userobjectapis.MultiGetter;
 
-public class ArgParserIndexedGetter extends ArgumentParserSingleType {
+public class ArgParserIndexedGetter extends ArgParserSingleType {
 
     public ArgParserIndexedGetter() {
         super(false); // non null

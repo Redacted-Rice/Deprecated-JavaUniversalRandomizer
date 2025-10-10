@@ -1,11 +1,10 @@
-package redactedrice.universalrandomizer.parser;
+package redactedrice.universalrandomizer.parser.stream;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -18,9 +17,8 @@ import org.junit.jupiter.api.Test;
 import redactedrice.modularparser.core.ModularParser;
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.modularparser.literal.LiteralSupporter;
-import redactedrice.universalrandomizer.parser.stream.SelectParser;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;
 import redactedrice.universalrandomizer.testsupport.SimpleObjectUtils;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
@@ -42,7 +40,7 @@ class SelectParserTest {
         grouper = mock(Grouper.class);
 
         when(parser.getSupporterOfType(LiteralSupporter.class)).thenReturn(literalSupporter);
-        testee = spy(new SelectParser(grouper));
+        testee = new SelectParser(grouper);
         testee.setParser(parser);
         testee.setModuleRefs();
     }

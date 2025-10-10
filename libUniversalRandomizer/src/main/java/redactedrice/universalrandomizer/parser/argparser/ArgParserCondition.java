@@ -1,12 +1,11 @@
 package redactedrice.universalrandomizer.parser.argparser;
 
 
-import java.util.concurrent.locks.Condition;
-
 import redactedrice.modularparser.core.Response;
-import redactedrice.modularparser.literal.argumented.ArgumentParserSingleType;
+import redactedrice.modularparser.literal.argumented.ArgParserSingleType;
+import redactedrice.universalrandomizer.userobjectapis.Condition;
 
-public class ArgParserCondition extends ArgumentParserSingleType {
+public class ArgParserCondition extends ArgParserSingleType {
 
     public ArgParserCondition() {
         super(false); // non null

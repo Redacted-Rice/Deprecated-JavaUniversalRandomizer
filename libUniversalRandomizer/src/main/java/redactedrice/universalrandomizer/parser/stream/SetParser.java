@@ -8,7 +8,7 @@ import redactedrice.modularparser.lineformer.Grouper;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
-import redactedrice.modularparser.literal.argumented.TypeAny;
+import redactedrice.modularparser.literal.argumented.ArgParserAny;
 import redactedrice.universalrandomizer.parser.argparser.ArgParserSetter;
 import redactedrice.universalrandomizer.userobjectapis.Setter;
 
@@ -16,7 +16,7 @@ public class SetParser extends BaseArgumentedChainableLiteral {
     private static final String[] ARGS_NAMES = new String[] {"for", "field", "to"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
             new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {}, new Object[] {},
-            new ArgumentParser[] {new TypeAny(false), new ArgParserSetter(), new TypeAny(true)});
+            new ArgumentParser[] {new ArgParserAny(false), new ArgParserSetter(), new ArgParserAny(true)});
 
     public SetParser() {
         this(null);

@@ -2,9 +2,9 @@ package redactedrice.universalrandomizer.parser.argparser;
 
 
 import redactedrice.modularparser.core.Response;
-import redactedrice.modularparser.literal.argumented.ArgumentParserSingleType;
+import redactedrice.modularparser.literal.argumented.ArgParserSingleType;
 
-public class ArgParserComparable extends ArgumentParserSingleType {
+public class ArgParserComparable extends ArgParserSingleType {
 
     public ArgParserComparable() {
         super(false); // non null

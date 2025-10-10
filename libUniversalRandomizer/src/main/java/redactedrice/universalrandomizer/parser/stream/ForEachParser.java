@@ -1,22 +1,26 @@
 package redactedrice.universalrandomizer.parser.stream;
 
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
+import java.util.Map.Entry;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
+import redactedrice.modularparser.literal.argumented.ArgUnparsed;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
-import redactedrice.modularparser.literal.argumented.TypeAny;
 import redactedrice.universalrandomizer.parser.argparser.ArgParserStreamOrGroup;
 
 public class ForEachParser extends BaseArgumentedChainableLiteral {
     private static final String[] ARGS_NAMES = new String[] {"from", "do"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
             new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {}, new Object[] {},
-            new ArgumentParser[] {new ArgParserStreamOrGroup(), new TypeAny()});
+            new ArgumentParser[] {new ArgParserStreamOrGroup(), new ArgUnparsed(false)});
 
     public ForEachParser() {
         this(null);
@@ -28,20 +32,28 @@ public class ForEachParser extends BaseArgumentedChainableLiteral {
 
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
-        // Options - have a do
-        // DO Object that is an set of actions? Probably don't even need parens encaping the do
-        // Have a different object and actually handle in other parsers
-        if (args.get(ARGS_NAMES[0]) instanceof Stream<?> stream) {
+        String doArg = (String) args.get(ARGS_NAMES[1]);
+
+        if (args.get(ARGS_NAMES[0]) instanceof Collection<?> collection) {
+            List<Object> results = new ArrayList<>(collection.size());
+            for (Object o : collection) {
+                // TODO check return
+                results.add(literalSupporter.evaluateChainedLiteral(o, doArg).getValue());
+            }
             // Todo copy as a list and restream
             // also make a parser that will directly use collection if available
-            stream.forEach(null);
-            return Response.is(null); // TODO return collection instead
+
+            return Response.is(results);
         }
-        // TODO use ?
-        // TODO specify for each pair, value or key?
         @SuppressWarnings("unchecked")
-        Map<Object, Object> map = (Map<Object, Object>) args.get(ARGS_NAMES[0]);
-        map.entrySet().forEach(null);
-        return Response.is(map);
+        Map<Object, Object> sourceMap = (Map<Object, Object>) args.get(ARGS_NAMES[0]);
+        Map<Object, Object> results = new LinkedHashMap<>();
+        for (Entry<Object, Object> entry : sourceMap.entrySet()) {
+            // TODO check return
+            // TODO Have a way to return a different key/value or dropping the key
+            results.put(entry.getKey(),
+                    literalSupporter.evaluateChainedLiteral(entry, doArg).getValue());
+        }
+        return Response.is(results);
     }
 }

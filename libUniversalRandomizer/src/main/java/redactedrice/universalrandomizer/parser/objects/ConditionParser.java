@@ -19,8 +19,9 @@ import redactedrice.universalrandomizer.userobjectapis.Getter;
 public class ConditionParser extends BaseArgumentedLiteral {
     protected static final String[] ARGS_NAMES = new String[] {"where", "is", "to"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
-            new String[] {ARGS_NAMES[0]}, new String[] {}, new Object[] {}, new ArgumentParser[] {
-                    new ArgParserGetter(), new ArgParserComparison(), new ArgParserComparable()});
+            new String[] {ARGS_NAMES[0]}, new String[] {ARGS_NAMES[1], ARGS_NAMES[2]},
+            new Object[] {Comparison.EQUAL, true}, new ArgumentParser[] {new ArgParserGetter(),
+                    new ArgParserComparison(), new ArgParserComparable()});
 
     public ConditionParser() {
         this(null);

@@ -2,13 +2,13 @@ package redactedrice.universalrandomizer.parser.argparser;
 
 
 import redactedrice.modularparser.core.Response;
-import redactedrice.modularparser.literal.argumented.ArgumentParserSingleType;
+import redactedrice.modularparser.literal.argumented.ArgParserSingleType;
 import redactedrice.modularparser.literal.argumented.ArgumentUtils;
 import redactedrice.universalrandomizer.parser.objects.GetterParser;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 import redactedrice.universalrandomizer.userobjectapis.MultiGetter;
 
-public class ArgParserGetterOrSelf extends ArgumentParserSingleType {
+public class ArgParserGetterOrSelf extends ArgParserSingleType {
 
     public static final String SELF_VALUE = "self";
 
