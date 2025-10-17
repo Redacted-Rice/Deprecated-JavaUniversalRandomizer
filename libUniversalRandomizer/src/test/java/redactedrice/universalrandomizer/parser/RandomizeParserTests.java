@@ -20,8 +20,9 @@ import org.junit.jupiter.api.Test;
 import redactedrice.modularparser.core.ModularParser;
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.BaseArgumentChainableLiteral;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.modularparser.literal.LiteralSupporter;
+import redactedrice.universalrandomizer.parser.objects.RandomizeParser;
 import redactedrice.universalrandomizer.pool.ReusePool;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;
 import redactedrice.universalrandomizer.testsupport.SimpleObjectUtils;
@@ -54,25 +55,24 @@ class RandomizeParserTests {
 
     @Test
     void defaultGrouper() {
-        BaseArgumentChainableLiteral.setDefaultGrouper(grouper);
-        assertEquals(grouper, BaseArgumentChainableLiteral.getDefaultGrouper());
+        BaseArgumentedChainableLiteral.setDefaultGrouper(grouper);
+        assertEquals(grouper, BaseArgumentedChainableLiteral.getDefaultGrouper());
         RandomizeParser defaultGrouper = new RandomizeParser(rand);
         assertEquals(grouper, defaultGrouper.getGrouper());
 
         // Set it back to null for other tests and test that constructor ensures not null
-        BaseArgumentChainableLiteral.setDefaultGrouper(null);
+        BaseArgumentedChainableLiteral.setDefaultGrouper(null);
     }
 
     @Test
     void constructorSetModuleRefs() {
         assertEquals(NAME, testee.getName());
         assertEquals(KEYWORD, testee.getKeyword());
-        assertEquals(3, testee.getRequiredArgs().length);
-        assertEquals("field", testee.getRequiredArgs()[0]);
-        assertEquals("of", testee.getRequiredArgs()[1]);
-        assertEquals("using", testee.getRequiredArgs()[2]);
-        assertEquals(0, testee.getOptionalArgs().length);
-        assertEquals(0, testee.getOptionalDefaults().length);
+        assertEquals(3, testee.getArgsDef().getNumRequiredArgs());
+        assertEquals("from", testee.getArgsDef().getRequiredArg(0));
+        assertEquals("set", testee.getArgsDef().getRequiredArg(1));
+        assertEquals("using", testee.getArgsDef().getRequiredArg(2));
+        assertEquals(0, testee.getArgsDef().getNumOptionalArgs());
         assertEquals(literalSupporter, testee.getLiteralSupporter());
     }
 
@@ -98,7 +98,7 @@ class RandomizeParserTests {
 
         Setter<SimpleObject, Integer> setter = SimpleObject::setIntFieldReturn;
 
-        Map<String, Object> args = Map.of("field", setter, "of", soList, "using", pool);
+        Map<String, Object> args = Map.of("set", setter, "from", soList.stream(), "using", pool);
         Response<Object> result = testee.tryEvaluateObject(args);
         assertTrue(result.wasValueReturned());
         assertTrue((Boolean) result.getValue());
@@ -107,9 +107,6 @@ class RandomizeParserTests {
         List<Integer> found = soList.stream().map(SimpleObject::getIntField).toList();
         assertIterableEquals(expected, found);
 
-        // Test bad value
-        args = Map.of("field", setter, "of", 5, "using", pool);
-        assertTrue(testee.tryEvaluateObject(args).wasError());
-        assertTrue((Boolean) result.getValue());
+        // Bad args are not allowed and don't need graceful handling
     }
 }

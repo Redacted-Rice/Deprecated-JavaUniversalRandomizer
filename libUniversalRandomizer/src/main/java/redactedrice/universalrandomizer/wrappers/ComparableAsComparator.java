@@ -3,7 +3,7 @@ package redactedrice.universalrandomizer.wrappers;
 
 import java.util.Comparator;
 
-public class ComparableAsComparator<T extends Comparable<T>> implements Comparator<T> {
+public class ComparableAsComparator<T extends Comparable<? super T>> implements Comparator<T> {
     private boolean eitherNullThrow;
     private boolean bothNullThrow;
 

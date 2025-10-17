@@ -1,0 +1,62 @@
+package redactedrice.universalrandomizer.parser.objects;
+
+
+import java.util.Map;
+import java.util.stream.Stream;
+
+import redactedrice.modularparser.core.Response;
+import redactedrice.modularparser.lineformer.Grouper;
+import redactedrice.modularparser.literal.argumented.ArgParserIntSpecialVal;
+import redactedrice.modularparser.literal.argumented.ArgParserStream;
+import redactedrice.modularparser.literal.argumented.ArgumentParser;
+import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
+import redactedrice.universalrandomizer.parser.argparser.ArgParserKeepRemove;
+import redactedrice.universalrandomizer.pool.EliminatePool;
+import redactedrice.universalrandomizer.pool.EliminatePoolSet;
+import redactedrice.universalrandomizer.pool.RandomizerSinglePool;
+import redactedrice.universalrandomizer.pool.ReusePool;
+
+public class SinglePoolParser extends BaseArgumentedChainableLiteral {
+    protected static final String[] ARGS_NAMES = new String[] {"from", "onuse", "duplicates",
+            "depth"};
+    protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
+            new String[] {ARGS_NAMES[0]},
+            new String[] {ARGS_NAMES[1], ARGS_NAMES[2], ARGS_NAMES[3]},
+            new Object[] {ArgParserKeepRemove.TRUE_NAME, ArgParserKeepRemove.TRUE_NAME, 1},
+            new ArgumentParser[] {new ArgParserStream(false), new ArgParserKeepRemove(),
+                    new ArgParserKeepRemove(), new ArgParserIntSpecialVal("unlimited", -1)});
+
+    public SinglePoolParser() {
+        this(null);
+    }
+
+    public SinglePoolParser(Grouper grouper) {
+        super(SinglePoolParser.class.getSimpleName(), "Pool", grouper, ARGS_NAMES[0], ARGS_DEF);
+    }
+
+    @Override
+    public Response<Object> tryEvaluateObject(Map<String, Object> args) {
+        @SuppressWarnings("unchecked")
+        Stream<Object> values = (Stream<Object>) args.get(ARGS_NAMES[0]);
+
+        // Boolean parsing already handled
+        boolean reuse = (boolean) args.get(ARGS_NAMES[1]);
+        boolean removeDupes = !(boolean) args.get(ARGS_NAMES[2]);
+
+        // Type/special value/non null already checked
+        int depth = (int) args.get(ARGS_NAMES[3]);
+
+        return Response.is(makePool(values, reuse, removeDupes, depth));
+    }
+
+    public static RandomizerSinglePool<Object> makePool(Stream<Object> stream, boolean reuse,
+            boolean removeDupes, int depth) {
+        if (reuse) {
+            return ReusePool.create(removeDupes, stream.toList());
+        } else {
+            return EliminatePoolSet.create(EliminatePool.create(removeDupes, stream.toList()),
+                    depth);
+        }
+    }
+}

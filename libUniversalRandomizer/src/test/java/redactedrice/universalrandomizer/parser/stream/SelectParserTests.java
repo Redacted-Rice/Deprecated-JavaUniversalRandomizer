@@ -1,11 +1,10 @@
-package redactedrice.universalrandomizer.parser;
+package redactedrice.universalrandomizer.parser.stream;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -18,8 +17,8 @@ import org.junit.jupiter.api.Test;
 import redactedrice.modularparser.core.ModularParser;
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.BaseArgumentChainableLiteral;
 import redactedrice.modularparser.literal.LiteralSupporter;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;
 import redactedrice.universalrandomizer.testsupport.SimpleObjectUtils;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
@@ -41,20 +40,20 @@ class SelectParserTest {
         grouper = mock(Grouper.class);
 
         when(parser.getSupporterOfType(LiteralSupporter.class)).thenReturn(literalSupporter);
-        testee = spy(new SelectParser(grouper));
+        testee = new SelectParser(grouper);
         testee.setParser(parser);
         testee.setModuleRefs();
     }
 
     @Test
     void defaultGrouper() {
-        BaseArgumentChainableLiteral.setDefaultGrouper(grouper);
-        assertEquals(grouper, BaseArgumentChainableLiteral.getDefaultGrouper());
+        BaseArgumentedChainableLiteral.setDefaultGrouper(grouper);
+        assertEquals(grouper, BaseArgumentedChainableLiteral.getDefaultGrouper());
         SelectParser defaultGrouper = new SelectParser();
         assertEquals(grouper, defaultGrouper.getGrouper());
 
         // Set it back to null for other tests and test that constructor ensures not null
-        BaseArgumentChainableLiteral.setDefaultGrouper(null);
+        BaseArgumentedChainableLiteral.setDefaultGrouper(null);
     }
 
     @Test
@@ -62,11 +61,10 @@ class SelectParserTest {
         assertEquals(NAME, testee.getName());
         assertEquals(KEYWORD, testee.getKeyword());
         assertEquals(CHAINED_ARG, testee.getChainedArg());
-        assertEquals(2, testee.getRequiredArgs().length);
-        assertEquals(CHAINED_ARG, testee.getRequiredArgs()[0]);
-        assertEquals("field", testee.getRequiredArgs()[1]);
-        assertEquals(0, testee.getOptionalArgs().length);
-        assertEquals(0, testee.getOptionalDefaults().length);
+        assertEquals(2, testee.getArgsDef().getNumRequiredArgs());
+        assertEquals(CHAINED_ARG, testee.getArgsDef().getRequiredArg(0));
+        assertEquals("by", testee.getArgsDef().getRequiredArg(1));
+        assertEquals(0, testee.getArgsDef().getNumOptionalArgs());
         assertEquals(literalSupporter, testee.getLiteralSupporter());
     }
 
@@ -76,14 +74,11 @@ class SelectParserTest {
         List<Integer> expectedInts = soList.stream().map(o -> o.intField).toList();
 
         Getter<SimpleObject, Integer> intGetter = o -> o.intField;
-        Map<String, Object> args = Map.of("from", soList.stream(), "field", intGetter);
+        Map<String, Object> args = Map.of("from", soList.stream(), "by", intGetter);
         Response<Object> result = testee.tryEvaluateObject(args);
         assertTrue(result.wasValueReturned());
         assertIterableEquals(expectedInts, ((Stream<?>) result.getValue()).toList());
 
-        // Test bad args
-        args = Map.of("from", new SimpleObject("single", 1), "field", intGetter);
-        result = testee.tryEvaluateObject(args);
-        assertTrue(result.wasError());
+        // Bad args are not allowed and don't need graceful handling
     }
 }

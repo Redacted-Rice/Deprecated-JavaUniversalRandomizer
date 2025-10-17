@@ -3,7 +3,6 @@ package redactedrice.universalrandomizer.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -16,8 +15,9 @@ import org.junit.jupiter.api.Test;
 import redactedrice.modularparser.core.ModularParser;
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.BaseArgumentChainableLiteral;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.modularparser.literal.LiteralSupporter;
+import redactedrice.universalrandomizer.parser.objects.SetterParser;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;
 import redactedrice.universalrandomizer.userobjectapis.Setter;
 
@@ -44,23 +44,22 @@ class SetterParserTests {
 
     @Test
     void defaultGrouper() {
-        BaseArgumentChainableLiteral.setDefaultGrouper(grouper);
-        assertEquals(grouper, BaseArgumentChainableLiteral.getDefaultGrouper());
+        BaseArgumentedChainableLiteral.setDefaultGrouper(grouper);
+        assertEquals(grouper, BaseArgumentedChainableLiteral.getDefaultGrouper());
         SetterParser defaultGrouper = new SetterParser();
         assertEquals(grouper, defaultGrouper.getGrouper());
 
         // Set it back to null for other tests and test that constructor ensures not null
-        BaseArgumentChainableLiteral.setDefaultGrouper(null);
+        BaseArgumentedChainableLiteral.setDefaultGrouper(null);
     }
 
     @Test
     void constructorSetModuleRefs() {
         assertEquals(NAME, testee.getName());
         assertEquals(KEYWORD, testee.getKeyword());
-        assertEquals(1, testee.getRequiredArgs().length);
-        assertEquals("field", testee.getRequiredArgs()[0]);
-        assertEquals(0, testee.getOptionalArgs().length);
-        assertEquals(0, testee.getOptionalDefaults().length);
+        assertEquals(1, testee.getArgsDef().getNumRequiredArgs());
+        assertEquals("field", testee.getArgsDef().getRequiredArg(0));
+        assertEquals(0, testee.getArgsDef().getNumOptionalArgs());
         assertEquals(literalSupporter, testee.getLiteralSupporter());
     }
 
@@ -79,43 +78,5 @@ class SetterParserTests {
         assertEquals(2, testObj.intField);
         assertFalse(((Setter<Object, Object>) result.getValue()).setReturn(testObj, "bad"));
         assertEquals(2, testObj.intField);
-
-        // Test bad args
-        args = Map.of("field", 5);
-        result = testee.tryEvaluateObject(args);
-        assertTrue(result.wasError());
-    }
-
-    @Test
-    void parse() {
-        SimpleObject testObj = new SimpleObject("so1", 1);
-
-        Response<Setter<Object, Object>> result = SetterParser.parse("setIntFieldReturn()");
-        assertTrue(result.wasValueReturned());
-        assertTrue(((Setter<Object, Object>) result.getValue()).setReturn(testObj, 2));
-        assertEquals(2, testObj.intField);
-        // Setter doesn't allow negative
-        assertFalse(((Setter<Object, Object>) result.getValue()).setReturn(testObj, -1));
-        assertEquals(2, testObj.intField);
-        assertFalse(((Setter<Object, Object>) result.getValue()).setReturn(testObj, "bad"));
-        assertEquals(2, testObj.intField);
-
-        Setter<SimpleObject, Integer> intSetter = SimpleObject::setIntFieldReturn;
-        result = SetterParser.parse((Object) intSetter);
-        assertTrue(result.wasValueReturned());
-        assertTrue(((Setter<Object, Object>) result.getValue()).setReturn(testObj, 2));
-        assertEquals(2, testObj.intField);
-        // Setter doesn't allow negative
-        assertFalse(((Setter<Object, Object>) result.getValue()).setReturn(testObj, -1));
-        assertEquals(2, testObj.intField);
-        // For now this is unsafe and throws. In the future we may make it safe and instead
-        // return null
-        Setter<Object, Object> resultAsSetter = ((Setter<Object, Object>) result.getValue());
-        assertThrows(ClassCastException.class, () -> {
-            resultAsSetter.setReturn(testObj, "bad");
-        });
-
-        result = SetterParser.parse(5);
-        assertTrue(result.wasError());
     }
 }

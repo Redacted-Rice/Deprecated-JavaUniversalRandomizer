@@ -14,12 +14,12 @@ public class SimpleCondition<T, M> implements Condition<T> {
     private M compareToVal;
     private Comparator<M> comparator;
 
-    public static <T2, R2 extends Comparable<R2>> SimpleCondition<T2, R2> create(
+    public static <T2, R2 extends Comparable<? super R2>> SimpleCondition<T2, R2> create(
             Getter<T2, R2> getter, Comparison comparison, R2 compareToVal) {
         return create(getter, Negate.NO, comparison, compareToVal);
     }
 
-    public static <T2, R2 extends Comparable<R2>> SimpleCondition<T2, R2> create(
+    public static <T2, R2 extends Comparable<? super R2>> SimpleCondition<T2, R2> create(
             Getter<T2, R2> getter, Negate negate, Comparison comparison, R2 compareToVal) {
         return create(getter, negate, comparison, compareToVal, new ComparableAsComparator<>());
     }

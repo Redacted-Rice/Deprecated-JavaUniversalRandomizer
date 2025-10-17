@@ -3,7 +3,6 @@ package redactedrice.universalrandomizer.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -16,8 +15,9 @@ import org.junit.jupiter.api.Test;
 import redactedrice.modularparser.core.ModularParser;
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
-import redactedrice.modularparser.literal.BaseArgumentChainableLiteral;
+import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.modularparser.literal.LiteralSupporter;
+import redactedrice.universalrandomizer.parser.objects.GetterParser;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 
@@ -44,23 +44,22 @@ class GetterParserTests {
 
     @Test
     void defaultGrouper() {
-        BaseArgumentChainableLiteral.setDefaultGrouper(grouper);
-        assertEquals(grouper, BaseArgumentChainableLiteral.getDefaultGrouper());
+        BaseArgumentedChainableLiteral.setDefaultGrouper(grouper);
+        assertEquals(grouper, BaseArgumentedChainableLiteral.getDefaultGrouper());
         GetterParser defaultGrouper = new GetterParser();
         assertEquals(grouper, defaultGrouper.getGrouper());
 
         // Set it back to null for other tests and test that constructor ensures not null
-        BaseArgumentChainableLiteral.setDefaultGrouper(null);
+        BaseArgumentedChainableLiteral.setDefaultGrouper(null);
     }
 
     @Test
     void constructorSetModuleRefs() {
         assertEquals(NAME, testee.getName());
         assertEquals(KEYWORD, testee.getKeyword());
-        assertEquals(1, testee.getRequiredArgs().length);
-        assertEquals("field", testee.getRequiredArgs()[0]);
-        assertEquals(0, testee.getOptionalArgs().length);
-        assertEquals(0, testee.getOptionalDefaults().length);
+        assertEquals(1, testee.getArgsDef().getNumRequiredArgs());
+        assertEquals("field", testee.getArgsDef().getRequiredArg(0));
+        assertEquals(0, testee.getArgsDef().getNumOptionalArgs());
         assertEquals(literalSupporter, testee.getLiteralSupporter());
     }
 
@@ -74,34 +73,5 @@ class GetterParserTests {
         SimpleObject testObj = new SimpleObject("so1", 1);
         assertEquals(testObj.intField, ((Getter<Object, Object>) result.getValue()).get(testObj));
         assertNull(((Getter<Object, Object>) result.getValue()).get("some bad object"));
-
-        // Test bad args
-        args = Map.of("field", 5);
-        result = testee.tryEvaluateObject(args);
-        assertTrue(result.wasError());
-    }
-
-    @Test
-    void parse() {
-        SimpleObject testObj = new SimpleObject("so1", 1);
-
-        Response<Getter<Object, Object>> result = GetterParser.parse("intField");
-        assertTrue(result.wasValueReturned());
-        assertEquals(testObj.intField, ((Getter<Object, Object>) result.getValue()).get(testObj));
-        assertNull(((Getter<Object, Object>) result.getValue()).get("some bad object"));
-
-        Getter<SimpleObject, Integer> intGetter = o -> o.intField;
-        result = GetterParser.parse((Object) intGetter);
-        assertTrue(result.wasValueReturned());
-        assertEquals(testObj.intField, ((Getter<Object, Object>) result.getValue()).get(testObj));
-        // For now this is unsafe and throws. In the future we may make it safe and instead
-        // return null
-        Getter<Object, Object> resultAsGetter = ((Getter<Object, Object>) result.getValue());
-        assertThrows(ClassCastException.class, () -> {
-            resultAsGetter.get("some bad object");
-        });
-
-        result = GetterParser.parse(5);
-        assertTrue(result.wasError());
     }
 }

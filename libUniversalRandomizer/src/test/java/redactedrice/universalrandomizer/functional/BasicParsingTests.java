@@ -33,11 +33,11 @@ import redactedrice.modularparser.log.DefaultLogSupporter;
 import redactedrice.modularparser.reserved.DefaultReservedWordSupporter;
 import redactedrice.modularparser.scope.DefaultScopeSupporter;
 import redactedrice.modularparser.scope.DefaultScopedVarConstParser;
-import redactedrice.universalrandomizer.parser.GetterParser;
-import redactedrice.universalrandomizer.parser.PoolParser;
-import redactedrice.universalrandomizer.parser.RandomizeParser;
-import redactedrice.universalrandomizer.parser.SelectParser;
-import redactedrice.universalrandomizer.parser.SetterParser;
+import redactedrice.universalrandomizer.parser.objects.GetterParser;
+import redactedrice.universalrandomizer.parser.objects.RandomizeParser;
+import redactedrice.universalrandomizer.parser.objects.SetterParser;
+import redactedrice.universalrandomizer.parser.objects.SinglePoolParser;
+import redactedrice.universalrandomizer.parser.stream.SelectParser;
 import redactedrice.universalrandomizer.pool.ReusePool;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;
 import redactedrice.universalrandomizer.testsupport.SimpleObjectLiteralParser;
@@ -87,7 +87,7 @@ class BasicParsingTests {
         parser.addModule(new SimpleObjectLiteralParser(parenGrouper));
 
         parser.addModule(new GetterParser(parenGrouper));
-        parser.addModule(new PoolParser(parenGrouper));
+        parser.addModule(new SinglePoolParser(parenGrouper));
         parser.addModule(new RandomizeParser(rand, parenGrouper));
         parser.addModule(new SelectParser(parenGrouper));
         parser.addModule(new SetterParser(parenGrouper));
@@ -99,9 +99,7 @@ class BasicParsingTests {
     }
 
     @SuppressWarnings("unchecked")
-    @Test
-    void basicVarManipulationTests() {
-
+    public void testBasicCase(String script, boolean checkIntermediates) {
         parser.configureModules();
 
         List<SimpleObject> soList = SimpleObjectUtils.soList(3);
@@ -112,28 +110,54 @@ class BasicParsingTests {
         List<Integer> expectedInts = List.of(soList.get(2).intField, soList.get(0).intField,
                 soList.get(1).intField);
 
-        String script = """
-                // For this case soList is injected before hand representing a list of object
-                // passed to be randomized by the application
-                var intStream = Select(from soList, field \"intField\")
-                var intPool = Pool(from intStream, onuse "keep", duplicates "keep")
-                var setInt = Setter(field "intField")
-                Randomize(field setInt, of soList, using intPool)
-                """;
-
         // Run parser
         reader.setReader(new BufferedReader(new StringReader(script)));
         boolean result = parser.parse();
-        List<String> logs = logger.getLogs();
-        assertTrue(logs.isEmpty());
+        String logs = logger.getLogsCombined();
+        assertTrue(logs.isBlank(), logs);
         assertTrue(result);
 
-        assertEquals(ReusePool.class, varParser.getVariableValue("intPool").getValue().getClass());
-        assertEquals(3,
-                ((ReusePool<Object>) varParser.getVariableValue("intPool").getValue()).size());
+        if (checkIntermediates) {
+            assertEquals(ReusePool.class,
+                    varParser.getVariableValue("intPool").getValue().getClass());
+            assertEquals(3,
+                    ((ReusePool<Object>) varParser.getVariableValue("intPool").getValue()).size());
+        }
         // can't really verify the setter either - get class returns lambda
         assertEquals(3, soList.size());
         List<Integer> foundInts = soList.stream().map(SimpleObject::getIntField).toList();
         assertIterableEquals(expectedInts, foundInts);
+
+    }
+
+    @Test
+    void basicCase() {
+        testBasicCase("""
+                // For this case soList is injected before hand representing a list of object
+                // passed to be randomized by the application
+                var intStream = Select(from soList, by \"intField\")
+                var intPool = Pool(from intStream, onuse "keep", duplicates "keep")
+                var setInt = Setter(field "intField")
+                Randomize(from soList, set setInt, using intPool)
+                """, true);
+    }
+
+    @Test
+    void basicCase_unquoted() {
+        testBasicCase("""
+                var intStream = Select(from soList, by intField)
+                var intPool = Pool(from intStream, onuse keep, duplicates keep)
+                var setInt = Setter(field intField)
+                Randomize(from soList, set setInt, using intPool)
+                """, true);
+    }
+
+    @Test
+    void basicCase_oneline() {
+        testBasicCase("""
+                Randomize(from soList, set intField, using Pool(
+                    from Select(from soList, by intField), 
+                    onuse keep, duplicates keep))
+                """, false);
     }
 }

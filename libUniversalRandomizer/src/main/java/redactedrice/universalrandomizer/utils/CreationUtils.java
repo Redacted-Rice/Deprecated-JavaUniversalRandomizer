@@ -18,13 +18,13 @@ public class CreationUtils {
         throw new IllegalStateException("Utility class");
     }
 
-    public static <N extends Comparable<N> & Sumable<N>> Collection<N> createRange(N min, N max,
-            N stepSize) {
+    public static <N extends Comparable<? super N> & Sumable<N>> Collection<N> createRange(N min,
+            N max, N stepSize) {
         return createRange(min, max, stepSize, new SumableAsSum<>());
     }
 
-    public static <N extends Comparable<N>> Collection<N> createRange(N min, N max, N stepSize,
-            Sum<N> sumFn) {
+    public static <N extends Comparable<? super N>> Collection<N> createRange(N min, N max,
+            N stepSize, Sum<N> sumFn) {
         return createRange(min, max, stepSize, new ComparableAsComparator<>(), sumFn);
     }
 
