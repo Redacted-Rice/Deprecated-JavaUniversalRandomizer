@@ -7,7 +7,7 @@ public enum Comparison {
 
     private final String symbol;
 
-    Comparison(String symbol) {
+    private Comparison(String symbol) {
         this.symbol = symbol;
     }
 

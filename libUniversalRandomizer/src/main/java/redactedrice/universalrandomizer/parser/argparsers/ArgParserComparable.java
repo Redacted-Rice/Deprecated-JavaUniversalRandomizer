@@ -1,13 +1,12 @@
-package redactedrice.universalrandomizer.parser.argparser;
+package redactedrice.universalrandomizer.parser.argparsers;
 
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.literal.argumented.ArgParserSingleType;
-import redactedrice.universalrandomizer.userobjectapis.Condition;
 
-public class ArgParserCondition extends ArgParserSingleType {
+public class ArgParserComparable extends ArgParserSingleType {
 
-    public ArgParserCondition() {
+    public ArgParserComparable() {
         super(false); // non null
     }
 
@@ -17,7 +16,7 @@ public class ArgParserCondition extends ArgParserSingleType {
     }
 
     @Override
-    protected Class<?> expectedType() {
-        return Condition.class;
+    public Class<?> expectedType() {
+        return Comparable.class;
     }
 }

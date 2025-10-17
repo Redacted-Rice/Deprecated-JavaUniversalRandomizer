@@ -1,4 +1,4 @@
-package redactedrice.universalrandomizer.parser.objects;
+package redactedrice.universalrandomizer.parser.types;
 
 
 import java.lang.reflect.InvocationTargetException;

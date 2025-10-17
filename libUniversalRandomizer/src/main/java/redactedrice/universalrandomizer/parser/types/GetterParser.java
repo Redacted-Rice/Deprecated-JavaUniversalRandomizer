@@ -1,18 +1,15 @@
-package redactedrice.universalrandomizer.parser.objects;
+package redactedrice.universalrandomizer.parser.types;
 
 
-import java.lang.reflect.InvocationTargetException;
 import java.util.Map;
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
 import redactedrice.modularparser.literal.argumented.ArgParserUnquotedString;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
-import redactedrice.modularparser.literal.argumented.ArgumentUtils;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
-import redactedrice.reflectionhelpers.utils.FunctionUtils;
-import redactedrice.universalrandomizer.userobjectapis.Getter;
+import redactedrice.universalrandomizer.parser.argparsers.ArgParserGetter;
 
 public class GetterParser extends BaseArgumentedLiteral {
     protected static final String[] ARGS_NAMES = new String[] {"field"};
@@ -32,18 +29,6 @@ public class GetterParser extends BaseArgumentedLiteral {
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
         // We use type enforcers so the cast is safe
         String path = (String) args.get(ARGS_NAMES[0]);
-        return parsePath(path).convert(Object.class);
-    }
-
-    public static Response<Getter<Object, Object>> parsePath(String path) {
-        Getter<Object, Object> getter = o -> {
-            try {
-                return FunctionUtils.getVariable(o, ArgumentUtils.unquoteString(path));
-            } catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException
-                    | NoSuchMethodException | SecurityException | NoSuchFieldException e) {
-                return null;
-            }
-        };
-        return Response.is(getter);
+        return ArgParserGetter.parsePath(path).convert(Object.class);
     }
 }

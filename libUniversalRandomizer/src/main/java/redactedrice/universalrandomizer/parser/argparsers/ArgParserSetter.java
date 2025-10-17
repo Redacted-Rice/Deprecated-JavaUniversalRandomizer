@@ -1,9 +1,9 @@
-package redactedrice.universalrandomizer.parser.argparser;
+package redactedrice.universalrandomizer.parser.argparsers;
 
 
 import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.literal.argumented.ArgParserSingleType;
-import redactedrice.universalrandomizer.parser.objects.SetterParser;
+import redactedrice.universalrandomizer.parser.types.SetterParser;
 import redactedrice.universalrandomizer.userobjectapis.Setter;
 
 public class ArgParserSetter extends ArgParserSingleType {
@@ -18,7 +18,7 @@ public class ArgParserSetter extends ArgParserSingleType {
     }
 
     @Override
-    protected Class<?> expectedType() {
+    public Class<?> expectedType() {
         return Setter.class;
     }
 }

@@ -1,4 +1,4 @@
-package redactedrice.universalrandomizer.parser.objects;
+package redactedrice.universalrandomizer.parser.types;
 
 
 import java.util.Map;
@@ -11,9 +11,9 @@ import redactedrice.modularparser.literal.argumented.BaseArgumentedLiteral;
 import redactedrice.reflectionhelpers.utils.ComparisonUtils;
 import redactedrice.universalrandomizer.condition.Comparison;
 import redactedrice.universalrandomizer.condition.SimpleCondition;
-import redactedrice.universalrandomizer.parser.argparser.ArgParserComparable;
-import redactedrice.universalrandomizer.parser.argparser.ArgParserComparison;
-import redactedrice.universalrandomizer.parser.argparser.ArgParserGetter;
+import redactedrice.universalrandomizer.parser.argparsers.ArgParserComparable;
+import redactedrice.universalrandomizer.parser.argparsers.ArgParserComparison;
+import redactedrice.universalrandomizer.parser.argparsers.ArgParserGetter;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 
 public class ConditionParser extends BaseArgumentedLiteral {

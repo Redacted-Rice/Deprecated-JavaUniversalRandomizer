@@ -11,9 +11,9 @@ import redactedrice.modularparser.lineformer.Grouper;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
-import redactedrice.universalrandomizer.parser.argparser.ArgParserGetterOrSelf;
-import redactedrice.universalrandomizer.parser.argparser.ArgParserNaturalReverse;
-import redactedrice.universalrandomizer.parser.argparser.ArgParserStreamOrGroup;
+import redactedrice.universalrandomizer.parser.argparsers.ArgParserGetterOrSelf;
+import redactedrice.universalrandomizer.parser.argparsers.ArgParserNaturalReverse;
+import redactedrice.universalrandomizer.parser.argparsers.ArgParserStreamOrGroup;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 
 public class SortParser extends BaseArgumentedChainableLiteral {

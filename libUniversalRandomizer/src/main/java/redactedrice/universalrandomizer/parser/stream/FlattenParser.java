@@ -10,7 +10,7 @@ import redactedrice.modularparser.literal.argumented.ArgParserMapOfCollection;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
-import redactedrice.universalrandomizer.parser.argparser.ArgParserGetter;
+import redactedrice.universalrandomizer.parser.argparsers.ArgParserGetter;
 import redactedrice.universalrandomizer.utils.GroupUtils;
 
 public class FlattenParser extends BaseArgumentedChainableLiteral {

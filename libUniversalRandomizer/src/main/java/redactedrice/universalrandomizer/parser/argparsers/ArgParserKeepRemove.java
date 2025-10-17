@@ -1,4 +1,4 @@
-package redactedrice.universalrandomizer.parser.argparser;
+package redactedrice.universalrandomizer.parser.argparsers;
 
 
 import java.util.Map;
@@ -14,7 +14,7 @@ public class ArgParserKeepRemove extends ArgParserStringEnum<Boolean> {
     }
 
     @Override
-    protected Class<?> expectedType() {
+    public Class<?> expectedType() {
         return Boolean.class;
     }
 }

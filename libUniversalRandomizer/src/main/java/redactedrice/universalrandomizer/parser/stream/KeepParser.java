@@ -10,7 +10,7 @@ import redactedrice.modularparser.literal.argumented.ArgParserStream;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
-import redactedrice.universalrandomizer.parser.argparser.ArgParserCondition;
+import redactedrice.universalrandomizer.parser.argparsers.ArgParserCondition;
 import redactedrice.universalrandomizer.userobjectapis.Condition;
 
 public class KeepParser extends BaseArgumentedChainableLiteral {

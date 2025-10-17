@@ -1,20 +1,14 @@
-package redactedrice.universalrandomizer.parser.argparser;
+package redactedrice.universalrandomizer.parser.argparsers;
 
 
 import redactedrice.modularparser.core.Response;
-import redactedrice.modularparser.literal.argumented.ArgParserSingleType;
 import redactedrice.modularparser.literal.argumented.ArgumentUtils;
-import redactedrice.universalrandomizer.parser.objects.GetterParser;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 import redactedrice.universalrandomizer.userobjectapis.MultiGetter;
 
-public class ArgParserGetterOrSelf extends ArgParserSingleType {
+public class ArgParserGetterOrSelf extends ArgParserGetter {
 
     public static final String SELF_VALUE = "self";
-
-    public ArgParserGetterOrSelf() {
-        super(false); // non null
-    }
 
     @Override
     protected Response<Object> tryParseNonNullArgument(Response<Object> parsed, String argument) {
@@ -22,13 +16,9 @@ public class ArgParserGetterOrSelf extends ArgParserSingleType {
             return Response.is(MultiGetter.asGetter(multiGetter));
         }
         if (ArgumentUtils.getUnquotedString(parsed, argument).equalsIgnoreCase(SELF_VALUE)) {
-            return Response.is(SELF_VALUE);
+            final Getter<Object, Object> selfGetter = o -> o;
+            return Response.is(selfGetter);
         }
-        return GetterParser.parsePath(argument).convert(Object.class);
-    }
-
-    @Override
-    protected Class<?> expectedType() {
-        return Getter.class;
+        return ArgParserGetter.parsePath(argument).convert(Object.class);
     }
 }

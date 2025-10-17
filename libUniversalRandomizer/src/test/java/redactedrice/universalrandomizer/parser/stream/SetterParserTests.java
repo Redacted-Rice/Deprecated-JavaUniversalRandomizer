@@ -1,8 +1,8 @@
-package redactedrice.universalrandomizer.parser;
+package redactedrice.universalrandomizer.parser.stream;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -17,18 +17,18 @@ import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
 import redactedrice.modularparser.literal.LiteralSupporter;
-import redactedrice.universalrandomizer.parser.objects.GetterParser;
+import redactedrice.universalrandomizer.parser.types.SetterParser;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;
-import redactedrice.universalrandomizer.userobjectapis.Getter;
+import redactedrice.universalrandomizer.userobjectapis.Setter;
 
-class GetterParserTests {
+class SetterParserTests {
     private ModularParser parser;
     private LiteralSupporter literalSupporter;
     private Grouper grouper;
-    private GetterParser testee;
+    private SetterParser testee;
 
-    static final String NAME = GetterParser.class.getSimpleName();
-    static final String KEYWORD = "getter";
+    static final String NAME = SetterParser.class.getSimpleName();
+    static final String KEYWORD = "setter";
 
     @BeforeEach
     void setup() {
@@ -37,7 +37,7 @@ class GetterParserTests {
         grouper = mock(Grouper.class);
 
         when(parser.getSupporterOfType(LiteralSupporter.class)).thenReturn(literalSupporter);
-        testee = new GetterParser(grouper);
+        testee = new SetterParser(grouper);
         testee.setParser(parser);
         testee.setModuleRefs();
     }
@@ -46,7 +46,7 @@ class GetterParserTests {
     void defaultGrouper() {
         BaseArgumentedChainableLiteral.setDefaultGrouper(grouper);
         assertEquals(grouper, BaseArgumentedChainableLiteral.getDefaultGrouper());
-        GetterParser defaultGrouper = new GetterParser();
+        SetterParser defaultGrouper = new SetterParser();
         assertEquals(grouper, defaultGrouper.getGrouper());
 
         // Set it back to null for other tests and test that constructor ensures not null
@@ -66,12 +66,17 @@ class GetterParserTests {
     @SuppressWarnings("unchecked")
     @Test
     void tryEvaluateObject() {
-        Map<String, Object> args = Map.of("field", "intField");
+        Map<String, Object> args = Map.of("field", "setIntFieldReturn()");
         Response<Object> result = testee.tryEvaluateObject(args);
         assertTrue(result.wasValueReturned());
 
         SimpleObject testObj = new SimpleObject("so1", 1);
-        assertEquals(testObj.intField, ((Getter<Object, Object>) result.getValue()).get(testObj));
-        assertNull(((Getter<Object, Object>) result.getValue()).get("some bad object"));
+        assertTrue(((Setter<Object, Object>) result.getValue()).setReturn(testObj, 2));
+        assertEquals(2, testObj.intField);
+        // Setter doesn't allow negative
+        assertFalse(((Setter<Object, Object>) result.getValue()).setReturn(testObj, -1));
+        assertEquals(2, testObj.intField);
+        assertFalse(((Setter<Object, Object>) result.getValue()).setReturn(testObj, "bad"));
+        assertEquals(2, testObj.intField);
     }
 }

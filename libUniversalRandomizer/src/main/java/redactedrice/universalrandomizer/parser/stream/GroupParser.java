@@ -10,7 +10,7 @@ import redactedrice.modularparser.literal.argumented.ArgParserStream;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
-import redactedrice.universalrandomizer.parser.argparser.ArgParserGetter;
+import redactedrice.universalrandomizer.parser.argparsers.ArgParserGetter;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 import redactedrice.universalrandomizer.utils.StreamUtils;
 

@@ -99,6 +99,10 @@ public class SimpleObject {
         return list;
     }
 
+    public Integer getListAtIdx(int idx) {
+        return list.get(idx);
+    }
+
     public Map<Integer, String> getMap() {
         return map;
     }

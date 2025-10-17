@@ -1,4 +1,4 @@
-package redactedrice.universalrandomizer.parser.argparser;
+package redactedrice.universalrandomizer.parser.argparsers;
 
 
 import java.util.Map;
@@ -8,6 +8,11 @@ import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
 
 public class ArgParserStreamOrGroup implements ArgumentParser {
+
+    @Override
+    public Response<Object> preparseEvaluate(String argument) {
+        return Response.notHandled();
+    }
 
     @Override
     public Response<Object> tryParseArgument(Response<Object> parsed, String argument) {

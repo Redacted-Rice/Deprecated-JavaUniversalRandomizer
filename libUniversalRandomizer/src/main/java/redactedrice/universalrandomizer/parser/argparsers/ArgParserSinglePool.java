@@ -1,4 +1,4 @@
-package redactedrice.universalrandomizer.parser.argparser;
+package redactedrice.universalrandomizer.parser.argparsers;
 
 
 import redactedrice.modularparser.core.Response;
@@ -17,7 +17,7 @@ public class ArgParserSinglePool extends ArgParserSingleType {
     }
 
     @Override
-    protected Class<?> expectedType() {
+    public Class<?> expectedType() {
         return RandomizerSinglePool.class;
     }
 }

@@ -35,14 +35,13 @@ import redactedrice.modularparser.log.DefaultLogSupporter;
 import redactedrice.modularparser.reserved.DefaultReservedWordSupporter;
 import redactedrice.modularparser.scope.DefaultScopeSupporter;
 import redactedrice.modularparser.scope.DefaultScopedVarConstParser;
-import redactedrice.universalrandomizer.parser.objects.ConditionParser;
-import redactedrice.universalrandomizer.parser.objects.GetterParser;
-import redactedrice.universalrandomizer.parser.objects.RandomizeParser;
-import redactedrice.universalrandomizer.parser.objects.SetterParser;
-import redactedrice.universalrandomizer.parser.objects.SinglePoolParser;
-import redactedrice.universalrandomizer.parser.stream.ForEachParser;
 import redactedrice.universalrandomizer.parser.stream.KeepParser;
 import redactedrice.universalrandomizer.parser.stream.SelectParser;
+import redactedrice.universalrandomizer.parser.types.ConditionParser;
+import redactedrice.universalrandomizer.parser.types.GetterParser;
+import redactedrice.universalrandomizer.parser.types.RandomizeParser;
+import redactedrice.universalrandomizer.parser.types.SetterParser;
+import redactedrice.universalrandomizer.parser.types.SinglePoolParser;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;
 import redactedrice.universalrandomizer.testsupport.SimpleObjectLiteralParser;
 import redactedrice.universalrandomizer.testsupport.SimpleObjectUtils;
@@ -99,7 +98,6 @@ class AdvancedParsingTests {
 
         parser.addModule(new SelectParser(parenGrouper));
         parser.addModule(new KeepParser(parenGrouper));
-        parser.addModule(new ForEachParser(parenGrouper));
         parser.addModule(new SetterParser(parenGrouper));
 
         varParser = new DefaultScopedVarConstParser("BasicVarHandler", true, "var");
@@ -139,38 +137,5 @@ class AdvancedParsingTests {
                 .getValue()).toList();
         assertEquals(expectedInts.size(), intStream.size());
         assertIterableEquals(expectedInts, intStream);
-
-    }
-
-    @SuppressWarnings("unchecked")
-    @Test
-    void forEach_collection() {
-        String script = """
-                        var soIntList = soList -> foreach(do intField)
-                        """;
-
-        parser.configureModules();
-
-        List<SimpleObject> soList = SimpleObjectUtils.soList(3);
-        varParser.setVariable("global", "soList", soList);
-
-        List<Integer> expectedInts = new LinkedList<>();
-        for (SimpleObject so : soList) {
-            expectedInts.add(so.intField);
-        }
-
-        // Run parser
-        reader.setReader(new BufferedReader(new StringReader(script)));
-        boolean result = parser.parse();
-        String logs = logger.getLogsCombined();
-        assertTrue(logs.isBlank(), logs);
-        assertTrue(result);
-
-        // can't really verify the setter either - get class returns lambda
-        Collection<Integer> soIntList = (Collection<Integer>) varParser
-                .getVariableValue("soIntList").getValue();
-        assertEquals(3, soIntList.size());
-        assertIterableEquals(expectedInts, soIntList);
-
     }
 }
