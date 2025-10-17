@@ -27,7 +27,7 @@ public class ArgParserComparison extends ArgParserStringEnum<Comparison> {
     }
 
     @Override
-    public Class<?> expectedType() {
+    public Class<?> nativeTypeOrNull() {
         return Comparison.class;
     }
 }

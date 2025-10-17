@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import org.junit.jupiter.api.Test;
 
 import redactedrice.modularparser.core.Response;
+import redactedrice.universalrandomizer.condition.Comparison;
+import redactedrice.universalrandomizer.condition.SimpleCondition;
+import redactedrice.universalrandomizer.testsupport.SimpleObject;
 import redactedrice.universalrandomizer.userobjectapis.Condition;
 
 class ArgParserConditionTests {
@@ -14,10 +17,11 @@ class ArgParserConditionTests {
     @Test
     void tryParseArgument() {
         ArgParserCondition testee = new ArgParserCondition();
-        Comparable<?> comparable = 5;
+        Condition<SimpleObject> condition = SimpleCondition.create(o -> o.intField,
+                Comparison.EQUAL, 42);
 
-        assertEquals(comparable,
-                testee.tryParseArgument(Response.is(comparable), "doesn't matter").getValue());
+        assertEquals(condition,
+                testee.tryParseArgument(Response.is(condition), "doesn't matter").getValue());
     }
 
     @Test

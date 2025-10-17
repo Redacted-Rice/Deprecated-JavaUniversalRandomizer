@@ -31,6 +31,9 @@ class ArgParserComparisonTests {
 
         assertEquals(Comparison.EQUAL, testee
                 .tryParseArgument(Response.is(Comparison.EQUAL), "doesn't matter").getValue());
+
+        assertEquals(Comparison.GREATER_THAN,
+                testee.tryParseArgument(Response.notHandled(), "greater than").getValue());
         assertEquals(Comparison.GREATER_THAN,
                 testee.tryParseArgument(Response.is(Comparison.GREATER_THAN), "doesn't matter")
                         .getValue());
@@ -52,6 +55,6 @@ class ArgParserComparisonTests {
     @Test
     void expectedType() {
         ArgParserComparison testee = new ArgParserComparison();
-        assertEquals(Comparison.class, testee.expectedType());
+        assertEquals(Comparison.class, testee.nativeTypeOrNull());
     }
 }

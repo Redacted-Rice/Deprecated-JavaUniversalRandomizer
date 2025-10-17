@@ -14,7 +14,7 @@ public class ArgParserNaturalReverse extends ArgParserStringEnum<Boolean> {
     }
 
     @Override
-    public Class<?> expectedType() {
-        return Boolean.class;
+    public Class<?> nativeTypeOrNull() {
+        return null;
     }
 }
