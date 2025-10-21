@@ -1,4 +1,4 @@
-package redactedrice.universalrandomizer.parser.stream;
+package redactedrice.universalrandomizer.parser.types;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,7 +17,6 @@ import redactedrice.modularparser.core.Response;
 import redactedrice.modularparser.lineformer.Grouper;
 import redactedrice.modularparser.literal.LiteralSupporter;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
-import redactedrice.universalrandomizer.parser.types.SinglePoolParser;
 import redactedrice.universalrandomizer.pool.EliminatePoolSet;
 import redactedrice.universalrandomizer.pool.ReusePool;
 import redactedrice.universalrandomizer.testsupport.SimpleObject;

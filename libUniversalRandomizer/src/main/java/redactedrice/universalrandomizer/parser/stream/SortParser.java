@@ -19,11 +19,11 @@ import redactedrice.universalrandomizer.userobjectapis.Getter;
 public class SortParser extends BaseArgumentedChainableLiteral {
     private static final String[] ARGS_NAMES = new String[] {"from", "by", "order"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
-            new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {}, new Object[] {},
+            new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {ARGS_NAMES[2]},
+            new Object[] {ArgParserNaturalReverse.TRUE_NAME},
             new ArgumentParser[] {new ArgParserStreamOrGroup(), new ArgParserGetterOrSelf(),
                     new ArgParserNaturalReverse()});
 
-    // TODO: Stream or map
     public SortParser() {
         this(null);
     }
@@ -56,7 +56,8 @@ public class SortParser extends BaseArgumentedChainableLiteral {
                 return (Comparable<Object>) getter.get(o);
             } catch (ClassCastException e) {
                 throw new IllegalArgumentException(
-                        "Value (" + getter.get(o) + ") of object (" + o + ") is not comparable");
+                        "Getter (" + getter + ") failed to retrieve value for object (" + o
+                                + ") or value of object is not comparable");
             }
         }), reverse);
     }

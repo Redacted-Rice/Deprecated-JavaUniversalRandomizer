@@ -72,6 +72,7 @@ public class SimpleCondition<T, M> implements Condition<T> {
         case GREATER_THAN_OR_EQUAL:
             return 0 <= compareResult;
         default:
+            // Shouldn't ever get here
             throw new IllegalArgumentException("Unknown comparison value: " + comparison);
         }
     }
