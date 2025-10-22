@@ -2,6 +2,7 @@ package redactedrice.universalrandomizer.parser.stream;
 
 
 import java.util.Map;
+import java.util.Random;
 import java.util.stream.Stream;
 
 import redactedrice.modularparser.core.Response;
@@ -18,6 +19,7 @@ public class ShuffleParser extends BaseArgumentedChainableLiteral {
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
             new String[] {ARGS_NAMES[0]}, new String[] {}, new Object[] {},
             new ArgumentParser[] {new ArgParserStreamOrGroup()});
+    protected Random rand;
 
     public ShuffleParser() {
         this(null);
@@ -27,11 +29,15 @@ public class ShuffleParser extends BaseArgumentedChainableLiteral {
         super(ShuffleParser.class.getSimpleName(), "shuffle", grouper, ARGS_NAMES[0], ARGS_DEF);
     }
 
+    public void setRandom(Random rand) {
+        this.rand = rand;
+    }
+
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
         if (args.get(ARGS_NAMES[0]) instanceof Stream<?> stream) {
-            return Response.is(StreamUtils.shuffle(stream));
+            return Response.is(StreamUtils.shuffle(stream, rand));
         }
-        return Response.is(GroupUtils.shuffle((Map<?, ?>) args.get(ARGS_NAMES[0])));
+        return Response.is(GroupUtils.shuffle((Map<?, ?>) args.get(ARGS_NAMES[0]), rand));
     }
 }

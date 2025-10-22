@@ -28,7 +28,7 @@ import redactedrice.universalrandomizer.testsupport.SimpleObject;
 import redactedrice.universalrandomizer.testsupport.SimpleObjectUtils;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
 
-class SortParserTest {
+class SortParserTests {
     private ModularParser parser;
     private LiteralSupporter literalSupporter;
     private Grouper grouper;
@@ -37,6 +37,10 @@ class SortParserTest {
     static final String NAME = SortParser.class.getSimpleName();
     static final String KEYWORD = "sort";
     static final String CHAINED_ARG = "from";
+
+    static final List<Object> intList = List.of(0, 1, 2, 3, 4);
+    static final List<Object> intListRev = List.of(4, 3, 2, 1, 0);
+    static final List<Object> soList = new ArrayList<>(SimpleObjectUtils.soList(5));
 
     @BeforeEach
     void setup() {
@@ -76,9 +80,6 @@ class SortParserTest {
 
     @Test
     void comparatorForSelf_handleOrder() {
-        List<Object> intList = List.of(1, 2, 3);
-        List<Object> intListRev = List.of(3, 2, 1);
-
         Comparator<Object> revComparator = SortParser.comparatorForSelf(false);
         List<Object> resList = new ArrayList<>(intList);
         Collections.sort(resList, revComparator);
@@ -97,19 +98,18 @@ class SortParserTest {
 
     @Test
     void comparatorForGetter() {
-        List<SimpleObject> intList = SimpleObjectUtils.soList(3);
-        List<SimpleObject> intListRev = new ArrayList<>(intList);
-        Collections.reverse(intListRev);
+        List<Object> expectedList = new ArrayList<>(soList);
+        Collections.reverse(expectedList);
 
         Getter<Object, Object> getInt = o -> ((SimpleObject) o).intField;
         Comparator<Object> revComparator = SortParser.comparatorForGetter(getInt, false);
-        List<Object> resList = new ArrayList<>(intList);
+        List<Object> resList = new ArrayList<>(soList);
         Collections.sort(resList, revComparator);
-        assertIterableEquals(intListRev, resList);
+        assertIterableEquals(expectedList, resList);
 
         Comparator<Object> comparator = SortParser.comparatorForGetter(getInt, true);
         Collections.sort(resList, comparator);
-        assertIterableEquals(intList, resList);
+        assertIterableEquals(soList, resList);
 
         // Bad arg should throw
         List<Object> badList = new ArrayList<>(List.of(new SimpleObject("bad", 1), 1));
@@ -120,8 +120,7 @@ class SortParserTest {
 
     @Test
     void tryEvaluateObject() {
-        List<SimpleObject> soList = SimpleObjectUtils.soList(5);
-        List<SimpleObject> expectedList = new ArrayList<>(soList);
+        List<Object> expectedList = new ArrayList<>(soList);
         Collections.reverse(expectedList);
 
         Getter<SimpleObject, Integer> intGetter = o -> o.intField;
@@ -130,11 +129,12 @@ class SortParserTest {
         assertTrue(result.wasValueReturned());
         assertIterableEquals(expectedList, ((Stream<?>) result.getValue()).toList());
 
-        Map<Integer, SimpleObject> soMap = new HashMap<>();
-        for (SimpleObject so : soList) {
-            soMap.put(so.intField, so);
+        Map<Integer, Object> soMap = new HashMap<>();
+        for (Object so : soList) {
+            soMap.put(((SimpleObject) so).intField, so);
         }
-        List<Integer> expectedOrder = expectedList.stream().map(o -> o.intField).toList();
+        List<Integer> expectedOrder = expectedList.stream().map(o -> ((SimpleObject) o).intField)
+                .toList();
 
         args = Map.of("from", soMap, "by", "self", "order", false);
         result = testee.tryEvaluateObject(args);
@@ -142,5 +142,36 @@ class SortParserTest {
         assertIterableEquals(expectedOrder, ((Map<?, ?>) result.getValue()).keySet());
 
         // Bad args are not allowed and don't need graceful handling
+    }
+
+    @Test
+    void evaluateStream() {
+        Response<Object> result = testee.evaluateStream(intList.stream(), "self", false);
+        assertIterableEquals(intListRev, ((Stream<?>) result.getValue()).toList());
+
+        List<Object> expectedList = new ArrayList<>(soList);
+        Collections.reverse(expectedList);
+        Getter<Object, Object> getInt = o -> ((SimpleObject) o).intField;
+        result = testee.evaluateStream(soList.stream(), getInt, false);
+        assertIterableEquals(expectedList, ((Stream<?>) result.getValue()).toList());
+    }
+
+    @Test
+    void evaluateMap() {
+        Map<Object, Object> soMap = new HashMap<>();
+        Map<Object, Object> doubleSoMap = new HashMap<>();
+        for (Object so : soList) {
+            soMap.put(((SimpleObject) so).intField, so);
+            doubleSoMap.put(so, so);
+        }
+
+        Response<Object> result = testee.evaluateMap(soMap, "self", false);
+        assertIterableEquals(intListRev, ((Map<?, ?>) result.getValue()).keySet());
+
+        List<Object> expectedList = new ArrayList<>(soList);
+        Collections.reverse(expectedList);
+        Getter<Object, Object> getInt = o -> ((SimpleObject) o).intField;
+        result = testee.evaluateMap(doubleSoMap, getInt, false);
+        assertIterableEquals(expectedList, ((Map<?, ?>) result.getValue()).keySet());
     }
 }
