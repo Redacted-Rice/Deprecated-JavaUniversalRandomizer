@@ -24,6 +24,8 @@ dependencies {
     // This dependency is used internally, and not exposed to consumers on their own compile classpath.
     implementation(libs.guava)
 	
+	implementation("org.codehaus.groovy:groovy-all:3.0.21")
+	
     implementation("redactedrice:libReflectionHelpers:0.8.0")
     implementation("redactedrice:libModularParser:0.8.0")
 }
