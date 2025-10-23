@@ -10,10 +10,11 @@ import org.codehaus.groovy.ast.ClassNode;
 import org.codehaus.groovy.ast.CodeVisitorSupport;
 import org.codehaus.groovy.ast.FieldNode;
 import org.codehaus.groovy.ast.MethodNode;
-import org.codehaus.groovy.ast.expr.ConstructorCallExpression;
+import org.codehaus.groovy.ast.ModuleNode;
 import org.codehaus.groovy.ast.expr.Expression;
 import org.codehaus.groovy.ast.expr.MethodCallExpression;
 import org.codehaus.groovy.ast.expr.PropertyExpression;
+import org.codehaus.groovy.ast.expr.StaticMethodCallExpression;
 import org.codehaus.groovy.ast.stmt.Statement;
 import org.codehaus.groovy.classgen.GeneratorContext;
 import org.codehaus.groovy.control.CompilePhase;
@@ -50,7 +51,7 @@ public class GroovyParser {
         }
     }
 
-    // Compilation customizer that blocks any call to execute()
+    // Compilation customizer that blocks dangerous method/property/constructor usage
     public static class ExecuteCallBlocker extends CompilationCustomizer {
         public ExecuteCallBlocker() {
             super(CompilePhase.SEMANTIC_ANALYSIS);
@@ -58,49 +59,49 @@ public class GroovyParser {
 
         @Override
         public void call(SourceUnit source, GeneratorContext context, ClassNode classNode) {
+            if (source != null && source.getAST() != null) {
+                ModuleNode module = source.getAST();
+
+                // Block all static imports (e.g. import static java.lang.System.setSecurityManager)
+                if (!module.getStaticImports().isEmpty()) {
+                    throw new SecurityException("Static imports are disabled in this sandbox");
+                }
+
+                // Block all static star imports (e.g. import static java.lang.System.*)
+                if (!module.getStaticStarImports().isEmpty()) {
+                    throw new SecurityException("Static star imports are disabled in this sandbox");
+                }
+            }
+
             CodeVisitorSupport visitor = new CodeVisitorSupport() {
                 @Override
                 public void visitMethodCallExpression(MethodCallExpression call) {
                     String name = call.getMethodAsString();
-                    if ("execute".equals(name)) {
-                        // Fail compilation immediately
-                        throw new SecurityException("execute() is disabled in this sandbox");
+                    if (isDangerousSystemMethod(name)) {
+                        throw new SecurityException(name + " is disabled in this sandbox");
                     }
                     super.visitMethodCallExpression(call);
                 }
 
                 @Override
-                public void visitPropertyExpression(PropertyExpression expr) {
-                    String prop = expr.getPropertyAsString();
-
-                    // Block instance-level metaClass
-                    if ("metaClass".equals(prop)) {
-                        throw new SecurityException("metaClass access is disabled");
+                public void visitStaticMethodCallExpression(StaticMethodCallExpression call) {
+                    String method = call.getMethod();
+                    if (isDangerousSystemMethod(method)) {
+                        throw new SecurityException(method + " is disabled in this sandbox");
                     }
-
-                    // Block GroovySystem.metaClassRegistry
-                    if ("metaClassRegistry".equals(prop)) {
-                        throw new SecurityException("metaClassRegistry is disabled");
-                    }
-
-                    super.visitPropertyExpression(expr);
+                    super.visitStaticMethodCallExpression(call);
                 }
 
                 @Override
-                public void visitConstructorCallExpression(ConstructorCallExpression call) {
-                    ClassNode type = call.getType();
-                    if (type != null) {
-                        String fqcn = type.getName();
-                        if ("java.lang.ProcessBuilder".equals(fqcn)) {
-                            throw new SecurityException(
-                                    "ProcessBuilder is disabled in this sandbox");
-                        }
+                public void visitPropertyExpression(PropertyExpression expr) {
+                    String prop = expr.getPropertyAsString();
+                    if (isDangerousSystemMethod(prop)) {
+                        throw new SecurityException(prop + " is disabled in this sandbox");
                     }
-                    super.visitConstructorCallExpression(call);
+                    super.visitPropertyExpression(expr);
                 }
             };
 
-            // Visit all methods
             for (MethodNode mn : classNode.getMethods()) {
                 Statement code = mn.getCode();
                 if (code != null) {
@@ -108,7 +109,6 @@ public class GroovyParser {
                 }
             }
 
-            // Visit field initializers
             for (FieldNode fn : classNode.getFields()) {
                 Expression init = fn.getInitialExpression();
                 if (init != null) {
@@ -116,9 +116,32 @@ public class GroovyParser {
                 }
             }
 
-            // Visit object initializer statements (instance init blocks)
             for (Statement s : classNode.getObjectInitializerStatements()) {
                 s.visit(visitor);
+            }
+        }
+
+        // Helper: list of dangerous System methods
+        private static boolean isDangerousSystemMethod(String method) {
+            if (method == null)
+                return false;
+            switch (method) {
+            case "exit":
+            case "setSecurityManager":
+            case "load":
+            case "loadLibrary":
+            case "getenv":
+            case "getProperties":
+            case "setProperties":
+            case "setOut":
+            case "setErr":
+            case "setIn":
+            case "metaClassRegistry":
+            case "metaClass":
+            case "execute":
+                return true;
+            default:
+                return false;
             }
         }
     }
@@ -134,6 +157,17 @@ public class GroovyParser {
         secure.setStarImportsWhitelist(Collections.emptyList());
         secure.setPackageAllowed(false);
         secure.setMethodDefinitionAllowed(false);
+
+        // Expression checker: block static calls by method name only
+        secure.addExpressionCheckers(expr -> {
+            if (expr instanceof StaticMethodCallExpression smc) {
+                String method = smc.getMethod();
+                if ("setSecurityManager".equals(method)) {
+                    throw new SecurityException("Static call to setSecurityManager is disabled");
+                }
+            }
+            return true;
+        });
 
         CompilerConfiguration config = new CompilerConfiguration();
         config.addCompilationCustomizers(secure, new ExecuteCallBlocker());

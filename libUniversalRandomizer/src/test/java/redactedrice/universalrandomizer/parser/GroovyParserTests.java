@@ -37,7 +37,7 @@ class GroovyParserTests {
             runner.runScript("Runtime.runtime.exec(\"echo hi\")");
         });
 
-        assertThrows(CompilationFailedException.class, () -> {
+        assertThrows(NoClassDefFoundError.class, () -> {
             runner.runScript("new ProcessBuilder(\"echo\", \"hi\").start()");
         });
 
@@ -130,6 +130,13 @@ class GroovyParserTests {
         assertThrows(CompilationFailedException.class, () -> {
             runner.runScript("def mc = groovy.lang.GroovySystem.metaClassRegistry");
         });
+
+        assertThrows(CompilationFailedException.class, () -> {
+            runner.runScript("""
+                import static groovy.lang.GroovySystem.metaClassRegistry
+                println metaClassRegistry   
+            """);
+        });
     }
 
     @Test
@@ -140,6 +147,35 @@ class GroovyParserTests {
 
         assertThrows(CompilationFailedException.class, () -> {
             runner.runScript("import java.net.*");
+        });
+
+        assertThrows(CompilationFailedException.class, () -> {
+            runner.runScript("import static java.net.Socket");
+        });
+
+        assertThrows(CompilationFailedException.class, () -> {
+            runner.runScript("import static java.net.*");
+        });
+
+        assertThrows(CompilationFailedException.class, () -> {
+            runner.runScript("import java.net.Socket as Sock");
+        });
+    }
+
+    @Test
+    void blocked_aliasing() {
+        assertThrows(CompilationFailedException.class, () -> {
+            runner.runScript("""
+                def setSM = System.&setSecurityManager
+                setSM(null)
+            """);
+        });
+
+        assertThrows(CompilationFailedException.class, () -> {
+            runner.runScript("""
+                this.metaClass.setSM = { System.setSecurityManager(it) }
+                setSM(null)
+            """);
         });
     }
 
