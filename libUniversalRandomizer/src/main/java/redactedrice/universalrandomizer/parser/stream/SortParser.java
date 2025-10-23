@@ -1,9 +1,7 @@
 package redactedrice.universalrandomizer.parser.stream;
 
 
-import java.util.Comparator;
 import java.util.Map;
-import java.util.TreeMap;
 import java.util.stream.Stream;
 
 import redactedrice.modularparser.core.Response;
@@ -15,6 +13,8 @@ import redactedrice.universalrandomizer.parser.argparsers.ArgParserGetterOrSelf;
 import redactedrice.universalrandomizer.parser.argparsers.ArgParserNaturalReverse;
 import redactedrice.universalrandomizer.parser.argparsers.ArgParserStreamOrGroup;
 import redactedrice.universalrandomizer.userobjectapis.Getter;
+import redactedrice.universalrandomizer.utils.GroupUtils;
+import redactedrice.universalrandomizer.utils.StreamUtils;
 
 public class SortParser extends BaseArgumentedChainableLiteral {
     private static final String[] ARGS_NAMES = new String[] {"from", "by", "order"};
@@ -32,36 +32,6 @@ public class SortParser extends BaseArgumentedChainableLiteral {
         super(SortParser.class.getSimpleName(), "sort", grouper, ARGS_NAMES[0], ARGS_DEF);
     }
 
-    protected static Comparator<Object> handleOrder(Comparator<Object> comparator,
-            boolean reverse) {
-        return reverse ? comparator : comparator.reversed();
-    }
-
-    @SuppressWarnings("unchecked")
-    public static Comparator<Object> comparatorForSelf(boolean reverse) {
-        return handleOrder(Comparator.comparing(o -> {
-            try {
-                return (Comparable<Object>) o;
-            } catch (ClassCastException e) {
-                throw new IllegalArgumentException("Object (" + o + ") is not comparable");
-            }
-        }), reverse);
-    }
-
-    @SuppressWarnings("unchecked")
-    public static Comparator<Object> comparatorForGetter(Getter<Object, ?> getter,
-            boolean reverse) {
-        return handleOrder(Comparator.comparing(o -> {
-            try {
-                return (Comparable<Object>) getter.get(o);
-            } catch (ClassCastException e) {
-                throw new IllegalArgumentException(
-                        "Getter (" + getter + ") failed to retrieve value for object (" + o
-                                + ") or value of object is not comparable");
-            }
-        }), reverse);
-    }
-
     @SuppressWarnings("unchecked")
     @Override
     public Response<Object> tryEvaluateObject(Map<String, Object> args) {
@@ -73,28 +43,35 @@ public class SortParser extends BaseArgumentedChainableLiteral {
                 increasing);
     }
 
+    @SuppressWarnings("unchecked")
     public Response<Object> evaluateStream(Stream<Object> stream, Object getterOrSelf,
             boolean increasing) {
-        if (ArgParserGetterOrSelf.SELF_VALUE.equals(getterOrSelf)) {
-            return Response.is(stream.sorted(comparatorForSelf(increasing)));
-        } else {
-            @SuppressWarnings("unchecked")
-            Getter<Object, Object> getter = (Getter<Object, Object>) getterOrSelf;
-            return Response.is(stream.sorted(comparatorForGetter(getter, increasing)));
+        try {
+            if (ArgParserGetterOrSelf.SELF_VALUE.equals(getterOrSelf)) {
+                return Response.is(StreamUtils.sort(stream, Comparable.class::cast, !increasing));
+            } else {
+                return Response.is(StreamUtils.sort(stream,
+                        (Getter<Object, Comparable<Object>>) getterOrSelf, !increasing));
+            }
+        } catch (ClassCastException e) {
+            // TODO: Error
+            return Response.notHandled();
         }
     }
 
+    @SuppressWarnings("unchecked")
     public Response<Object> evaluateMap(Map<Object, Object> map, Object getterOrSelf,
             boolean increasing) {
-        Map<Object, Object> sorted;
-        if (ArgParserGetterOrSelf.SELF_VALUE.equals(getterOrSelf)) {
-            sorted = new TreeMap<>(comparatorForSelf(increasing));
-        } else {
-            @SuppressWarnings("unchecked")
-            Getter<Object, Object> getter = (Getter<Object, Object>) getterOrSelf;
-            sorted = new TreeMap<>(comparatorForGetter(getter, increasing));
+        try {
+            if (ArgParserGetterOrSelf.SELF_VALUE.equals(getterOrSelf)) {
+                return Response.is(GroupUtils.sort(map, Comparable.class::cast, !increasing));
+            } else {
+                return Response.is(GroupUtils.sort(map,
+                        (Getter<Object, Comparable<Object>>) getterOrSelf, !increasing));
+            }
+        } catch (ClassCastException e) {
+            // TODO: Error
+            return Response.notHandled();
         }
-        sorted.putAll(map);
-        return Response.is(sorted);
     }
 }

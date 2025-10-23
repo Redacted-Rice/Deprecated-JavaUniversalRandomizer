@@ -10,14 +10,13 @@ import redactedrice.modularparser.literal.argumented.ArgParserMapOfCollection;
 import redactedrice.modularparser.literal.argumented.ArgumentParser;
 import redactedrice.modularparser.literal.argumented.ArgumentsDefinition;
 import redactedrice.modularparser.literal.argumented.BaseArgumentedChainableLiteral;
-import redactedrice.universalrandomizer.parser.argparsers.ArgParserGetter;
 import redactedrice.universalrandomizer.utils.GroupUtils;
 
 public class FlattenParser extends BaseArgumentedChainableLiteral {
     private static final String[] ARGS_NAMES = new String[] {"from"};
     protected static final ArgumentsDefinition ARGS_DEF = new ArgumentsDefinition(
-            new String[] {ARGS_NAMES[0], ARGS_NAMES[1]}, new String[] {}, new Object[] {},
-            new ArgumentParser[] {new ArgParserMapOfCollection(false), new ArgParserGetter()});
+            new String[] {ARGS_NAMES[0]}, new String[] {}, new Object[] {},
+            new ArgumentParser[] {new ArgParserMapOfCollection(false)});
 
     // TODO: Do for stream of collection/streams
     public FlattenParser() {

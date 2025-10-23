@@ -3,14 +3,12 @@ package redactedrice.universalrandomizer.parser.stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -76,46 +74,6 @@ class SortParserTests {
         assertEquals(1, testee.getArgsDef().getNumOptionalArgs());
         assertEquals("order", testee.getArgsDef().getOptionalArg(0));
         assertEquals(literalSupporter, testee.getLiteralSupporter());
-    }
-
-    @Test
-    void comparatorForSelf_handleOrder() {
-        Comparator<Object> revComparator = SortParser.comparatorForSelf(false);
-        List<Object> resList = new ArrayList<>(intList);
-        Collections.sort(resList, revComparator);
-        assertIterableEquals(intListRev, resList);
-
-        Comparator<Object> comparator = SortParser.comparatorForSelf(true);
-        Collections.sort(resList, comparator);
-        assertIterableEquals(intList, resList);
-
-        // Bad arg should throw
-        List<Object> badList = new ArrayList<>(List.of(new SimpleObject("bad", 1), 1));
-        assertThrows(IllegalArgumentException.class, () -> {
-            Collections.sort(badList, comparator);
-        });
-    }
-
-    @Test
-    void comparatorForGetter() {
-        List<Object> expectedList = new ArrayList<>(soList);
-        Collections.reverse(expectedList);
-
-        Getter<Object, Object> getInt = o -> ((SimpleObject) o).intField;
-        Comparator<Object> revComparator = SortParser.comparatorForGetter(getInt, false);
-        List<Object> resList = new ArrayList<>(soList);
-        Collections.sort(resList, revComparator);
-        assertIterableEquals(expectedList, resList);
-
-        Comparator<Object> comparator = SortParser.comparatorForGetter(getInt, true);
-        Collections.sort(resList, comparator);
-        assertIterableEquals(soList, resList);
-
-        // Bad arg should throw
-        List<Object> badList = new ArrayList<>(List.of(new SimpleObject("bad", 1), 1));
-        assertThrows(IllegalArgumentException.class, () -> {
-            Collections.sort(badList, comparator);
-        });
     }
 
     @Test

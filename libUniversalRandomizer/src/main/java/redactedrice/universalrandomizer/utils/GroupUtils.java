@@ -58,6 +58,7 @@ public class GroupUtils {
         }
     }
 
+    // Operates on Map of stream
     public static <T, K, V extends Collection<T>> Stream<T> flatten(Map<K, V> map) {
         return map.values().stream().flatMap(Collection::stream);
     }

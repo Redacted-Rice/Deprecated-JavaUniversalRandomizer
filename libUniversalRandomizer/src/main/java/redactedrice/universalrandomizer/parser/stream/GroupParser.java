@@ -34,7 +34,8 @@ public class GroupParser extends BaseArgumentedChainableLiteral {
         @SuppressWarnings("unchecked")
         Stream<Object> stream = (Stream<Object>) args.get(ARGS_NAMES[0]);
         @SuppressWarnings("unchecked")
-        Getter<Object, Object> getter = (Getter<Object, Object>) args.get(ARGS_NAMES[1]);
+        Getter<Object, Comparable<Object>> getter = (Getter<Object, Comparable<Object>>) args
+                .get(ARGS_NAMES[1]);
         return Response.is(StreamUtils.group(stream, getter));
     }
 }
