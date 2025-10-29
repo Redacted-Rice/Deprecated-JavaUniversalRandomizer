@@ -1,0 +1,145 @@
+PARSER_BEGIN(MiniScript)
+package redactedrice.universalrandomizer.parser;
+import java.util.*;
+
+public class MiniScript {
+    public static void main(String[] args) throws Exception {
+        String program = "var x = 0; while (x < 3) { print(x); x = x + 1; }";
+        MiniScript parser = new MiniScript(new java.io.StringReader(program));
+        List<Statement> stmts = parser.Program();
+        Context ctx = new Context();
+        for (Statement s : stmts) s.execute(ctx);
+    }
+}
+PARSER_END(MiniScript)
+
+SKIP : { " " | "\t" | "\n" | "\r" }
+
+TOKEN : { < ID: (["a"-"z","A"-"Z"])(["a"-"z","A"-"Z","0"-"9"])* > }
+TOKEN : { < NUMBER: (["0"-"9"])+ > }
+TOKEN : { < EQ: "=" > }
+TOKEN : { < SEMI: ";" > }
+TOKEN : { < LPAREN: "(" > }
+TOKEN : { < RPAREN: ")" > }
+TOKEN : { < LBRACE: "{" > }
+TOKEN : { < RBRACE: "}" > }
+TOKEN : { < PLUS: "+" > }
+TOKEN : { < MINUS: "-" > }
+TOKEN : { < MULT: "*" > }
+TOKEN : { < DIV: "/" > }
+TOKEN : { < LT: "<" > }
+TOKEN : { < GT: ">" > }
+TOKEN : { < EQEQ: "==" > }
+TOKEN : { < IF: "if" > }
+TOKEN : { < ELSE: "else" > }
+TOKEN : { < WHILE: "while" > }
+TOKEN : { < VAR: "var" > }
+TOKEN : { < PRINT: "print" > }
+
+List<Statement> Program() :
+{
+    List<Statement> stmts = new ArrayList<>();
+    Statement s;
+}
+{
+    ( s=Statement() { stmts.add(s); } )* <EOF>
+    { return stmts; }
+}
+
+Statement Statement() :
+{
+    Statement s;
+}
+{
+    s=VarDecl() { return s; }
+  | s=Assignment() { return s; }
+  | s=IfStmt() { return s; }
+  | s=WhileStmt() { return s; }
+  | s=PrintStmt() { return s; }
+}
+
+Statement VarDecl() :
+{
+    Token id; Expr e;
+}
+{
+    <VAR> id=<ID> <EQ> e=Expression() <SEMI>
+    { return new VarDecl(id.image, e); }
+}
+
+Statement Assignment() :
+{
+    Token id; Expr e;
+}
+{
+    id=<ID> <EQ> e=Expression() <SEMI>
+    { return new Assign(id.image, e); }
+}
+
+Statement IfStmt() :
+{
+    Expr cond; List<Statement> thenBlock; List<Statement> elseBlock=null;
+}
+{
+    <IF> <LPAREN> cond=Expression() <RPAREN> thenBlock=Block()
+    ( <ELSE> elseBlock=Block() )?
+    { return new IfStmt(cond, thenBlock, elseBlock); }
+}
+
+Statement WhileStmt() :
+{
+    Expr cond; List<Statement> body;
+}
+{
+    <WHILE> <LPAREN> cond=Expression() <RPAREN> body=Block()
+    { return new WhileStmt(cond, body); }
+}
+
+Statement PrintStmt() :
+{
+    Expr e;
+}
+{
+    <PRINT> <LPAREN> e=Expression() <RPAREN> <SEMI>
+    { return new PrintStmt(e); }
+}
+
+List<Statement> Block() :
+{
+    List<Statement> stmts = new ArrayList<>();
+    Statement s;
+}
+{
+    <LBRACE> ( s=Statement() { stmts.add(s); } )* <RBRACE>
+    { return stmts; }
+}
+
+Expr Expression() :
+{
+    Expr lhs, rhs; Token t;
+}
+{
+    lhs=Term() ( (t=<PLUS>|t=<MINUS>) rhs=Term()
+        { lhs = new BinaryExpr(lhs, rhs, t.image); } )*
+    { return lhs; }
+}
+
+Expr Term() :
+{
+    Expr lhs, rhs; Token t;
+}
+{
+    lhs=Factor() ( (t=<MULT>|t=<DIV>) rhs=Factor()
+        { lhs = new BinaryExpr(lhs, rhs, t.image); } )*
+    { return lhs; }
+}
+
+Expr Factor() :
+{
+    Token t; Expr e;
+}
+{
+    t=<NUMBER> { return new NumberExpr(Integer.parseInt(t.image)); }
+  | t=<ID> { return new VarExpr(t.image); }
+  | <LPAREN> e=Expression() <RPAREN> { return e; }
+}
